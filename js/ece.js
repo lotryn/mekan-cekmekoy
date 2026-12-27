@@ -8,8 +8,8 @@ const kim=()=>{if(EC.m)return{id:net.me,m:EC.m,x:P.x,z:P.z,yaw:P.yaw,c:rideCar()
 const kur=()=>{EC.a=new Actor('gotik');g.gfx.scene.add(EC.a.group)};
 export function stepEce(dt){const V=city.ven.bar;if(!V)return;const cx=g.gfx.cam.position,s0=V.W(V.bar[0],V.bar[1]),dB=Math.hypot(cx.x-V.x,cx.z-V.z);
   // bar içi: barmen, müşteri, müzik
-  if(dB<45){if(!EC.dek){const D=EC.dek=[];const ek=(k,x,z,a,o={})=>{const q=V.W(x,z),A=new Actor(k);if(o.t)A.tint(...o.t);A.group.position.set(q.x,o.y||0,q.z);A.group.rotation.y=V.a+a;g.gfx.scene.add(A.group);D.push({A,o})};ek('takimli',4.42,-1.5,-Math.PI/2,{t:['#1a1a1d','#1a1a1d'],anlat:0});ek('lavuk',-4.85,2.2,Math.PI/2,{sit:1,t:['#3a3550','#23262b']});ek('gomlek',2.72,1.2,Math.PI/2,{sit:1,y:.30});EC.lp=EC.lp||new Loop('club','sfx',0)}for(const q of EC.dek){q.A.group.visible=true;q.A.update(dt,{sit:q.o.sit,look:Math.sin(g.time*.4+q.o.sit)*.3})}}else if(EC.dek)for(const q of EC.dek)q.A.group.visible=false;
-  if(EC.lp){const ic=Math.hypot(P.x-V.x,P.z-V.z)<7.5;EC.lp.set(dB<45?(ic?.30:.20*6/(6+dB)):0,.86,ic?5200:420)}
+  if(dB<45){if(!EC.lp)EC.lp=new Loop('club','sfx',0);}
+  if(EC.lp){const ic=Math.hypot(P.x-V.x,P.z-V.z)<7.5;EC.lp.set(dB<45?(ic?g.ui.open==='soh'?.13:.30:.20*6/(6+dB)):0,.86,ic?5200:420)}
   const o=kim(),d0=o?Math.hypot(o.x-cx.x,o.z-cx.z):dB;if(!o&&(!eceVar()||dB>60)){if(EC.a)EC.a.group.visible=false;EC.nerede=null;return}if(!EC.a)kur();const a=EC.a;a.group.visible=d0<150;a.setLod(d0<14?0:d0<40?1:2);
   if(!o){if(EC.nerede!=='bar'){EC.nerede='bar';unseat(a);a.group.rotation.set(0,0,0)}EC.x=s0.x;EC.z=s0.z;const d=Math.hypot(P.x-s0.x,P.z-s0.z),y=V.a+Math.PI/2;const b=wrap(Math.atan2(P.x-s0.x,P.z-s0.z)-y),don=d<3.4?Math.max(-1.25,Math.min(1.25,b)):0;EC.don=damp(EC.don||0,don,4,dt);a.group.position.set(s0.x,.30,s0.z);a.group.rotation.y=y+EC.don*.75;a.update(dt,{sit:1,look:EC.don*.25,anlat:EC.kon?1:0});return}
   if(o.ic&&o.c&&(o.m===2)){EC.nerede='arac';EC.x=o.x;EC.z=o.z;const benim=o.id===net.me;if(o.c.t===1){mount(a,o.c,1,dt,Math.sin(g.time*.5)*.4)}else seatPose(a,o.c,1,dt,{yaw:o.c.yaw});a.group.visible=d0<150;if(benim)gez(dt,o.c);return}

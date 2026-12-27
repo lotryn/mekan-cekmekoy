@@ -4,7 +4,7 @@ import {city,nearRoad,groundY} from './city.js';
 import {GUNS} from './guns.js';
 import {g,P,SV,saveGame,spawn,rmNpc,navAt,payOne,allP,ev,mesh,insideVen,hire,MAH} from './game.js';
 import {net} from './net.js';
-import {play} from './audio.js';import {US} from './tamir.js';import {DG,KAMP} from './dogu.js';import {T,chase,foesInCars,courier,clearTraffic,bozuk} from './trafik.js';
+import {play} from './audio.js';import {US} from './tamir.js';import {gorevSes} from './ses.js';import {DG,KAMP} from './dogu.js';import {T,chase,foesInCars,courier,clearTraffic,bozuk} from './trafik.js';
 const R=Math.random,ven=i=>city.ven[i],W=(i,x,z)=>{const p=ven(i).W(x,z);return{x:p.x,z:p.z}};
 const front=(i,d,s=0)=>W(i,s,ven(i).d/2+d);
 const road=(x,z,o=0)=>{const q=nearRoad(x,z,0);if(!q.r)return{x,z,a:0};return{x:q.x+q.dz*o,z:q.z-q.dx*o,a:Math.atan2(q.dx,q.dz),nm:q.r.nm,dx:q.dx,dz:q.dz}};
@@ -58,7 +58,7 @@ const turfDef=(i,def)=>{const c=TURF[i],o=[...g.turf].filter(q=>q==='1').length;
 const defOf=(ty,i)=>ty===0?MIS[i]:ty===3?SIDE[i]:turfDef(i,ty===2);
 class Mission{constructor(ty,i,ep){this.ty=ty;this.i=i;this.ep=ep;this.def=defOf(ty,i);this.sts=this.def.st();this.s=-1;this.t=0;this.c=0;this.lo=0;this.nav=true;this.pr=[]}
   get cur(){return this.sts[this.s]}
-  enter(s){const o=this.s;this.s=s;this.c=0;this.lo=0;g.ogr=this.def.ogr?1:0;if(this.def.ogr&&o<0)P.cir=0;const q=this.cur;if(!q)return;this.t=q.t||0;if(g.host&&q.on)q.on();if(q.view&&o>=0)q.view();this.pts=q.pts?q.pts():null;this.pp=q.p?q.p():null;this.props();if(o>=0)play('ui',{r:1.5});g.ui.stage(this)}
+  enter(s){const o=this.s;this.s=s;this.c=0;this.lo=0;g.ogr=this.def.ogr?1:0;if(this.def.ogr&&o<0)P.cir=0;if(o<0&&s===0)gorevSes(this.ty,this.i);const q=this.cur;if(!q)return;this.t=q.t||0;if(g.host&&q.on)q.on();if(q.view&&o>=0)q.view();this.pts=q.pts?q.pts():null;this.pp=q.p?q.p():null;this.props();if(o>=0)play('ui',{r:1.5});g.ui.stage(this)}
   props(){for(const m of this.pr){g.gfx.scene.remove(m.m);m.seg&&m.seg.forEach(q=>city.solid.s[q].on=false)}this.pr=[];if(this.def.props)for(const[k,x,z,a,sol]of this.def.props(this.s)){const m=mesh(k,g.prM[k]||g.prM.obj);m.position.set(x,groundY(x,z)+(k==='bag'?.02:0),z);m.rotation.y=a;g.gfx.scene.add(m);this.pr.push({m,seg:sol?city.solid.box(x,z,1.8,4.3,a,-.1,k==='van'?1.8:1.35):null})}}
   end(){for(const m of this.pr){g.gfx.scene.remove(m.m);m.seg&&m.seg.forEach(q=>city.solid.s[q].on=false)}this.pr=[]}
   net(){return[this.ty,this.i,this.s,Math.round(this.t*10),this.c,this.lo,this.ep]}

@@ -1,5 +1,5 @@
 // Tamircilik: Usta Cemal'in yeri, öğrenme görevi, tıklamalı tamir oyunu, yolda kalanlar
-import * as THREE from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {cemalYakin,cemalBitti} from './ses.js';import * as THREE from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {g,P,SV,saveGame,ev} from './game.js';import {city,groundY,nearRoad} from './city.js';import {net} from './net.js';import {play} from './audio.js';import {Actor,clamp,lerp} from './chars.js';
 import {T,onar,ariza} from './trafik.js';import {CARS,info} from './arac.js';import {MG,box,rod,lump} from './mangal.js';
 const R=Math.random,PI=Math.PI;export const US={p:null};export const RUT=['','Çırak','Kalfa','Usta'];
@@ -17,9 +17,9 @@ export function initTamir(){const U=city.ven.us;let b=null;const K=MG.k;for(let 
 export const ogren=()=>!!(g.M&&g.M.def.ogr);
 export function bozukYakin(){let b=null,bd=2.5;const chk=(c,id)=>{if(!c||c.t||c.wr||c.gone||!c.pt)return;const L=info(c.k).L;for(const k of[L*.75,L+.3]){const d=Math.hypot(c.x+Math.sin(c.yaw)*k-P.x,c.z+Math.cos(c.yaw)*k-P.z);if(d<bd){bd=d;b={c,id}}}};chk(P.car,net.me);for(const r of g.rem.values())chk(r.car,r.id);for(const c of T.cars.values())if(c.ro===0&&!c.cs||c.ro===3)chk(c,100000+c.id);return b}
 export const bilir=b=>SV.usta>0||(ogren()&&b.c.ro===3);
-export function bitti(b,q){const L=Math.max(1,SV.usta),hp=clamp(q*[0,.75,.9,1][L]+.05,.4,1);P.cir=(P.cir||0)+1;SV.tms=(SV.tms||0)+1;const n=SV.tms>=10?3:SV.tms>=4?2:1;if(SV.usta&&n>SV.usta){SV.usta=n;g.ui.banner(RUT[n]+' oldun',n===3?'Tamirin artık sıfır gibi':'Tamirin daha sağlam, işin daha kısa','ok')}saveGame();if(b.id===net.me){b.c.hp=CARS[b.c.k].can*hp;b.c.pt=0;b.c.yn=0;b.c.bu=0}else if(b.id>=100000&&g.host)onar(b.id-100000,hp,net.me);else ev('tam',b.id,Math.round(hp*100));g.ui.note('Araba çalıştı, sağlamlık %'+Math.round(hp*100));play('eng2',{g:.6})}
+export function bitti(b,q){const L=Math.max(1,SV.usta),hp=clamp(q*[0,.75,.9,1][L]+.05,.4,1);P.cir=(P.cir||0)+1;SV.tms=(SV.tms||0)+1;const n=SV.tms>=10?3:SV.tms>=4?2:1;if(SV.usta&&n>SV.usta){SV.usta=n;g.ui.banner(RUT[n]+' oldun',n===3?'Tamirin artık sıfır gibi':'Tamirin daha sağlam, işin daha kısa','ok')}saveGame();if(b.id===net.me){b.c.hp=CARS[b.c.k].can*hp;b.c.pt=0;b.c.yn=0;b.c.bu=0}else if(b.id>=100000&&g.host)onar(b.id-100000,hp,net.me);else ev('tam',b.id,Math.round(hp*100));g.ui.note('Araba çalıştı, sağlamlık %'+Math.round(hp*100));play('eng2',{g:.6});cemalBitti()}
 export function tamirEv(r,a,q){q=clamp(q/100,.1,1);if(a===net.me&&P.car&&!P.car.t){P.car.hp=CARS[P.car.k].can*q;P.car.pt=0;P.car.bu=0;g.ui.note(r.name+' arabanı tamir etti')}else if(a>=100000&&g.host)onar(a-100000,q,r.id)}
-let at=90;export function stepTamir(dt){if(US.h){const d=Math.hypot(US.x-P.x,US.z-P.z);US.h.group.visible=d<90;if(d<60){US.h.setLod(d<12?0:1);US.h.update(dt,{look:d<6?clamp(Math.atan2(P.x-US.x,P.z-US.z)-US.a,-.9,.9):0})}}
+let at=90;export function stepTamir(dt){if(US.h){const d=Math.hypot(US.x-P.x,US.z-P.z);US.h.group.visible=d<90;if(d<60){US.h.setLod(d<12?0:1);cemalYakin(ogren());US.h.update(dt,{look:d<6?clamp(Math.atan2(P.x-US.x,P.z-US.z)-US.a,-.9,.9):0})}}
   if(g.host&&!g.M){at-=dt;if(at<=0){at=130+R()*130;if(SV.usta||[...g.rem.values()].some(r=>r.usta))if(![...T.cars.values()].some(c=>c.ar))ariza()}}
   for(const c of T.cars.values())if(c.ar&&!c.har){c.har=1;if(SV.usta)g.ui.note('Yolda kalan biri var. Haritadaki T işaretine git, tamir et, paranı al')}else if(!c.ar)c.har=0}
 // ---------- tıklamalı tamir oyunu
