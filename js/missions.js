@@ -1,0 +1,79 @@
+// Görevler: hikâye baskınları, mahalle savaşı
+import * as THREE from 'three';
+import {city,nearRoad,groundY} from './city.js';
+import {GUNS} from './guns.js';
+import {g,P,SV,saveGame,spawn,rmNpc,navAt,payOne,allP,ev,mesh,insideVen,hire,MAH} from './game.js';
+import {net} from './net.js';
+import {play} from './audio.js';import {US} from './tamir.js';import {DG,KAMP} from './dogu.js';import {T,chase,foesInCars,courier,clearTraffic,bozuk} from './trafik.js';
+const R=Math.random,ven=i=>city.ven[i],W=(i,x,z)=>{const p=ven(i).W(x,z);return{x:p.x,z:p.z}};
+const front=(i,d,s=0)=>W(i,s,ven(i).d/2+d);
+const road=(x,z,o=0)=>{const q=nearRoad(x,z,0);if(!q.r)return{x,z,a:0};return{x:q.x+q.dz*o,z:q.z-q.dx*o,a:Math.atan2(q.dx,q.dz),nm:q.r.nm,dx:q.dx,dz:q.dz}};
+const extra=()=>Math.max(0,allP().length-1)*2;
+const pick=a=>a[Math.floor(R()*a.length)];
+// mekan içi düşmanlar: bir kısmı oturur
+function crew(id,n,types,guns,o={}){const v=ven(id),L=[...v.spawn].sort(()=>R()-.5),se=[...(v.seats||[])];n+=extra();for(let i=0;i<n;i++){const t=types[i%types.length],w=pick(guns);if(se.length&&i<v.seats.length&&!o.noseat){const s=se.shift(),p=W(id,s[0],s[1]);spawn(t,p.x,p.z,w,{sit:1,yaw:s[2]+v.a});continue}const s=L[i%L.length],p=W(id,s[0]+(R()-.5)*.8,s[1]+(R()-.5)*.8);spawn(t,p.x,p.z,w,{pat:o.pat??2.5,yaw:R()*6})}}
+function around(p,n,types,guns,r=5,o={}){n+=extra();for(let i=0;i<n;i++){const a=i/n*6.28+R(),q={x:p.x+Math.sin(a)*(1.5+R()*r),z:p.z+Math.cos(a)*(1.5+R()*r)};spawn(types[i%types.length],q.x,q.z,pick(guns),{pat:3,...o})}}
+function wave(c,n,types,guns,r=38){n+=extra();for(let i=0;i<n;i++){let b=null;for(let k=0;k<40&&!b;k++){const a=R()*6.28,d=r*(.75+R()*.5),q=road(c.x+Math.sin(a)*d,c.z+Math.cos(a)*d);if(Math.hypot(q.x-c.x,q.z-c.z)>18&&g.nav.free(q.x,q.z)&&(k>25||!allP().some(p=>city.solid.los(p.x,1.5,p.z,q.x,1.5,q.z))))b=q}if(!b)continue;const e=spawn(types[i%types.length],b.x+(R()-.5)*3,b.z+(R()-.5)*3,pick(guns),{st:1});e.hunt=1;e.lx=c.x;e.lz=c.z;e.seen=g.time-2}}
+const back=(txt='Parayı mekâna götür')=>({k:'go',p:()=>front('us',2),r:7,txt});
+const safe=(id)=>({k:'use',pts:()=>[W(id,...ven(id).safe)],hold:5,lab:'Kasayı aç',txt:'Kasayı bul ve aç',done:'cash'});
+export const MIS=[
+ {n:'Köşebaşı',d:'Karaçam çetesi bizim sokağa adam dikmiş. Kıraathanenin köşesindekileri dağıt.',pay:1200,time:'aksam',st:()=>{const p=road(front('kahve',4).x,front('kahve',4).z,1);const q={x:p.x+p.dx*24,z:p.z+p.dz*24};const c=road(q.x,q.z,2.6);return[
+   {k:'go',p:()=>c,r:30,txt:'Köşebaşındaki adamları bul',on:()=>{navAt(c.x,c.z);around(c,4,['goon'],['COLT','G34'],3.5)}},{k:'clear',txt:'Karaçam adamlarını indir'},back('Mekâna dön, haberi ver')]}},
+ {n:'Kıraathane Baskını',d:'Karaçam Kıraathanesi\'nin arka odasında kumar dönüyor, para kasada. Kapıyı kır, içeriyi temizle, kasayı boşalt.',pay:2600,time:'aksam',ven:'kahve',st:()=>[
+   {k:'go',p:()=>front('kahve',3),r:9,txt:'Karaçam Kıraathanesi\'ne git',on:()=>{navAt(ven('kahve').x,ven('kahve').z);crew('kahve',6,['goon'],['COLT','G34','P30L'])}},{k:'clear',txt:'Kapıyı kır, içeriyi temizle'},safe('kahve'),back()]},
+ {n:'Emanet',d:'Karaçam\'ın kuryesi çantayı arabada bırakmış. Çantayı al, mekâna getir. Peşine düşecekler.',pay:2400,time:'gunduz',st:()=>{const c=road(ven('sanayi').x+120,ven('sanayi').z-30,1.6);return[
+   {k:'use',pts:()=>[{x:c.x-c.dz*1.9,z:c.z+c.dx*1.9}],hold:2.5,lab:'Çantayı al',txt:'Çantayı bul ve al',on:()=>{navAt(c.x,c.z);around(c,4,['goon','goon','suit'],['G34','M4','COLT'],6)},done:'min'},
+   {k:'go',p:()=>front('us',2),r:7,txt:'Çantayı mekâna getir',t:240,on:()=>{wave(c,2,['goon'],['G34','P30L'],34);chase(2+(allP().length>1?1:0),c,{r:85});g.heat=Math.max(g.heat,16)}}]},props:s=>{const c=road(ven('sanayi').x+120,ven('sanayi').z-30,1.6);const L=[['van',c.x,c.z,c.a,1]];if(s===0)L.push(['bag',c.x-c.dz*1.45,c.z+c.dx*1.45,c.a,0]);return L}},
+ {n:'Oto Sanayi',d:'Çalıntı arabaları burada parçalıyorlar. Ustaları dağıt, kasayı al. Dışarıdan takviye gelecek.',pay:4200,time:'gunduz',ven:'sanayi',st:()=>[
+   {k:'go',p:()=>front('sanayi',3,3),r:10,txt:'Karaçam Oto\'ya git',on:()=>{navAt(ven('sanayi').x,ven('sanayi').z);crew('sanayi',7,['goon','iri','suit','goon'],['G34','P30L','M4'])}},{k:'clear',txt:'Sanayiyi temizle'},safe('sanayi'),{k:'clear',txt:'Takviyeyi püskürt',on:()=>wave(front('sanayi',4),6,['goon','suit'],['AK47','G34','P30L'])},back()]},
+ {n:'Mekân Savunması',d:'Karaçam intikam için geliyor. Üç dalga halinde saldıracaklar, mekânı koru.',pay:4800,time:'gece',st:()=>{const p=()=>front('us',1);return[
+   {k:'go',p,r:14,txt:'Mekânın önünde mevzi al'},...[5,6,8].map((n,i)=>({k:'clear',txt:`Mekânı savun: ${i+1}. dalga`,on:()=>{navAt(p().x,p().z,true);wave(p(),n,i<1?['goon']:i<2?['goon','suit']:['goon','suit','iri'],[['G34','COLT'],['AK47','P30L'],['AK47','M4','FPS230']][i],40)}}))]}},
+ {n:'Depoyu Yak',d:'Bütün malları Said Nursi Caddesi\'ndeki depoda. Üç paletin hepsine düzeneği kur ve patlamadan çık.',pay:7000,time:'aksam',ven:'depo',st:()=>[
+   {k:'go',p:()=>front('depo',4,3),r:12,txt:'Karaçam Lojistik deposuna git',on:()=>{navAt(ven('depo').x,ven('depo').z);crew('depo',9,['goon','suit','iri','goon'],['AK47','P30L','M4','FPS230'],{pat:4})}},{k:'use',pts:()=>ven('depo').loot.map(q=>W('depo',...q)),hold:3.5,lab:'Düzeneği kur',txt:'Üç palete düzenek kur',done:'slide'},{k:'flee',p:()=>({x:ven('depo').x,z:ven('depo').z}),r:30,t:25,txt:'Patlamadan çık!'},{k:'clear',txt:'Dışarıdaki adamları indir',on:()=>wave(front('depo',10),5,['suit'],['AK47','FPS230'],36),view:()=>{for(const q of ven('depo').loot){const p=ven('depo').W(q[0],q[1],.8);g.fx.boom(p,2.4);g.fx.fire(new THREE.Vector3(p.x,0,p.z),1.5,70)}P.shk=1.5;if(insideVen(P.x,P.z)===ven('depo'))import('./game.js').then(m=>m.hurtMe(95,ven('depo').x,ven('depo').z))}},back('Mekâna dön')]},
+ {n:'Konvoy Pususu',d:'Üç araçlık konvoy silah taşıyor, yolda mola verdiler. Korumaları indir, minibüsteki silahları al.',pay:6500,time:'gunduz',st:()=>{const c=road(700,420,1.4);return[
+   {k:'go',p:()=>c,r:42,txt:'Konvoyu bul',on:()=>{navAt(c.x,c.z);around(c,8,['suit','goon','iri','goon'],['AK47','FPS230','P30L'],8)}},{k:'clear',txt:'Korumaları indir'},{k:'use',pts:()=>[{x:c.x-c.dx*3.4,z:c.z-c.dz*3.4}],hold:4,lab:'Silahları yükle',txt:'Minibüsteki silahları al',done:'min'},{k:'clear',txt:'Peşinize düşenleri indir',on:()=>{wave(c,3,['suit','goon'],['AK47','M4'],36);chase(2,c,{r:80})}},back('Silahları mekâna götür')]},props:()=>{const c=road(700,420,1.4);return[['van',c.x,c.z,c.a,1],['sedan',c.x+c.dx*7,c.z+c.dz*7,c.a+.25,1],['sedan',c.x-c.dx*8.5,c.z-c.dz*8.5,c.a-.2,1]]}},
+ {n:'Club Karaçam',d:'Çetenin para makinesi. İçerisi kalabalık, ışık az, müzik yüksek. Ofisteki kasayı al.',pay:9500,time:'gece',ven:'kumar',st:()=>[
+   {k:'go',p:()=>front('kumar',3),r:10,txt:'Club Karaçam\'a git',on:()=>{navAt(ven('kumar').x,ven('kumar').z);crew('kumar',11,['iri','suit','goon','suit'],['P30L','JW2011','M4','JWPITVIPER'])}},{k:'clear',txt:'Kulübü temizle'},safe('kumar'),{k:'clear',txt:'Kapıdaki takviyeyi yar',on:()=>wave(front('kumar',5),7,['suit'],['AK47','FPS230','JW2011'],36)},back()]},
+ {n:'Son Baskın: Karaçam Holding',d:'Karaçam Baba ofisinde. Bu iş burada biter.',pay:20000,time:'gece',ven:'ofis',st:()=>[
+   {k:'go',p:()=>front('ofis',3),r:10,txt:'Karaçam Holding\'e git',on:()=>{g.bossDead=0;navAt(ven('ofis').x,ven('ofis').z);const b=W('ofis',...ven('ofis').boss);spawn('boss',b.x,b.z,'FPS230',{sit:1,yaw:ven('ofis').a,hp:460+extra()*140});crew('ofis',11,['suit','suit','iri'],['AK47','FPS230','JW2011','M4'],{pat:3})}},{k:'clear',txt:'Karaçam Baba\'yı ve korumalarını indir'},safe('ofis'),{k:'clear',txt:'Son adamlarını da indir',on:()=>wave(front('ofis',6),8,['suit','iri','suit'],['AK47','FPS230','M4'],38)},back('Mekâna dön. Çekmeköy artık sizin.')]},
+];
+// araba işleri: her zaman açık, tekrar oynanır
+const carP=()=>{const c=courier();return c?{x:c.x,z:c.z}:front('us',8)};
+export const SIDE=[
+ {n:'Kaçak Kurye',d:'Karaçam\'ın kuryesi mahalleyi turluyor. Arabana bin, yetiş, sıkıştır ya da motorunu patlat. Yan koltuktaki camdan çıkıp sıkabilir.',pay:3200,time:'gunduz',st:()=>[
+   {k:'dur',r:0,t:300,txt:'Kuryenin arabasını durdur',on:()=>{const p=allP()[0]||front('us',4);if(!chase(1,p,{ro:2,k:'poyraz',r:75,v:7}))chase(1,p,{ro:2,k:'poyraz',r:110,v:7})}},{k:'clear',txt:'Kuryenin adamlarını indir'},{k:'use',pts:()=>[carP()],hold:2.5,lab:'Çantayı al',txt:'Arabadan çantayı al',done:'min',uz:3.4},back('Çantayı mekâna getir')]},
+ {n:'Sokakta Hesaplaşma',d:'Karaçam arabalarla üstünüze geliyor. Kaç, çarp, camdan sık. İki dalga var.',pay:4200,time:'aksam',st:()=>[
+   {k:'clear',txt:'Peşindeki arabaları durdur',on:()=>{const p=allP()[0]||front('us',4);chase(2,p,{r:95})}},{k:'clear',txt:'İkinci dalga: hepsini durdur',on:()=>{const p=allP()[0]||front('us',4);chase(3,p,{r:90})}}]},
+ {n:'Tamirci Çırağı',d:'Usta Cemal mekânın yanında. İki arabayı tamir et, işi öğren. Sonra pert arabayı kendin kaldırır, yolda kalanlardan para kazanırsın.',pay:1000,time:'gunduz',ogr:1,st:()=>[
+   {k:'go',p:()=>US.p,r:4,txt:'Usta Cemal\'in yanına git'},{k:'tamir',txt:'Ustanın arabasını tamir et (kaputun önünde E)',on:()=>{clearTraffic(c=>c.ro===3);bozuk(US.p)}},{k:'tamir',txt:'Yolda kalan arabayı bul ve tamir et',on:()=>{clearTraffic(c=>c.ro===3);bozuk(US.p,110)}},{k:'go',p:()=>US.p,r:4,txt:'Ustaya dön'}]},
+ {n:'Orman Kampı',d:'Karaçam silahlarını şehrin doğusundaki ormana saklamış. Otoyoldan Taşlıbayır çıkışına sap, kampı bas, üç sandığı da patlat.',pay:7500,time:'aksam',st:()=>[
+   {k:'go',p:()=>({x:KAMP.x-6,z:KAMP.z+30}),r:24,txt:'Doğudaki orman kampına git',on:()=>{const c={x:KAMP.x,z:KAMP.z};navAt(c.x,c.z,true);around(c,9,['goon','suit','goon','iri'],['AK47','M4','P30L','FPS230'],15,{pat:6})}},{k:'clear',txt:'Kamptaki adamları indir'},{k:'use',pts:()=>DG.san,hold:3,lab:'Düzeneği kur',txt:'Silah sandıklarına düzenek kur',done:'slide'},{k:'flee',p:()=>({x:KAMP.x,z:KAMP.z}),r:36,t:22,txt:'Sandıklar patlayacak, uzaklaş!'},
+   {k:'clear',txt:'Yardıma gelenleri indir',on:()=>{navAt(KAMP.x,KAMP.z+60);wave({x:KAMP.x,z:KAMP.z+60},5,['suit','goon'],['AK47','P30L'],60)},view:()=>{for(const q of DG.san){g.fx.boom(new THREE.Vector3(q.x,.8,q.z),2.6);g.fx.fire(new THREE.Vector3(q.x,0,q.z),1.3,60)}P.shk=1.2}},back()]},
+];
+export const kirik=()=>{for(const c of T.cars.values())if(c.ro===3&&c.pt)return c;return null};
+const TP=[[760,40],[840,190],[600,60],[1010,300],[520,250],[330,-150],[930,-90],[700,520],[430,470],[1010,560]];
+export const TURF=[];export function initTurf(){TP.forEach(([x,z])=>{const q=road(x,z,3.2);TURF.push({x:q.x,z:q.z,n:(q.nm||'Mahalle').replace(/ (Sokağı|Sokak|Caddesi)$/,'')})})}
+const turfDef=(i,def)=>{const c=TURF[i],o=[...g.turf].filter(q=>q==='1').length;return{n:(def?'Savun: ':'Mahalle: ')+c.n,d:'',pay:def?900:1000+o*250,turf:i,def,st:()=>def?[{k:'go',p:()=>c,r:32,t:150,txt:c.n+' saldırı altında, yetiş!'},{k:'clear',txt:'Saldıranları püskürt',on:()=>{navAt(c.x,c.z,true);wave(c,5+Math.min(3,o>>1),['goon','suit'],['AK47','G34','P30L'],30)}}]:[
+  {k:'go',p:()=>c,r:34,txt:c.n+' köşesine git',on:()=>{navAt(c.x,c.z);around(c,5+Math.min(4,o>>1),o>3?['goon','suit','iri']:['goon','goon','goon','goon','iri'],o>4?['AK47','FPS230','M4']:['G34','COLT','AK47'],7)}},{k:'clear',txt:'Karaçam adamlarını indir'},{k:'hold',p:()=>c,r:9,sec:18,txt:'Köşeyi tut',on:()=>wave(c,4,['goon'],['G34','AK47'],32)},{k:'clear',txt:'Kalanları temizle'}]}};
+const defOf=(ty,i)=>ty===0?MIS[i]:ty===3?SIDE[i]:turfDef(i,ty===2);
+class Mission{constructor(ty,i,ep){this.ty=ty;this.i=i;this.ep=ep;this.def=defOf(ty,i);this.sts=this.def.st();this.s=-1;this.t=0;this.c=0;this.lo=0;this.nav=true;this.pr=[]}
+  get cur(){return this.sts[this.s]}
+  enter(s){const o=this.s;this.s=s;this.c=0;this.lo=0;g.ogr=this.def.ogr?1:0;if(this.def.ogr&&o<0)P.cir=0;const q=this.cur;if(!q)return;this.t=q.t||0;if(g.host&&q.on)q.on();if(q.view&&o>=0)q.view();this.pts=q.pts?q.pts():null;this.pp=q.p?q.p():null;this.props();if(o>=0)play('ui',{r:1.5});g.ui.stage(this)}
+  props(){for(const m of this.pr){g.gfx.scene.remove(m.m);m.seg&&m.seg.forEach(q=>city.solid.s[q].on=false)}this.pr=[];if(this.def.props)for(const[k,x,z,a,sol]of this.def.props(this.s)){const m=mesh(k,g.prM[k]||g.prM.obj);m.position.set(x,groundY(x,z)+(k==='bag'?.02:0),z);m.rotation.y=a;g.gfx.scene.add(m);this.pr.push({m,seg:sol?city.solid.box(x,z,1.8,4.3,a,-.1,k==='van'?1.8:1.35):null})}}
+  end(){for(const m of this.pr){g.gfx.scene.remove(m.m);m.seg&&m.seg.forEach(q=>city.solid.s[q].on=false)}this.pr=[]}
+  net(){return[this.ty,this.i,this.s,Math.round(this.t*10),this.c,this.lo,this.ep]}
+  use(ep,i){if(ep===this.s&&this.pts&&this.pts[i]&&!(this.lo>>i&1)){this.lo|=1<<i;play(this.cur.done||'ui',{g:.8})}}
+  foes(){let n=0;for(const e of g.npcs.values())if(!e.dead&&e.team===1&&!MAH(e))n++;return n+foesInCars()}
+  run(dt){const q=this.cur;if(!q)return;const A=allP();const nr=p=>A.some(a=>Math.hypot(a.x-p.x,a.z-p.z)<q.r);let ok=false;if(q.t){this.t-=dt;if(this.t<=0&&q.k!=='flee'){finish(this,false);return}}
+    if(q.k==='go')ok=nr(this.pp);else if(q.k==='dur'){const c=courier();if(!c){finish(this,false);return}ok=!!c.out}else if(q.k==='tamir'){const c=[...T.cars.values()].filter(c=>c.ro===3);if(!c.length)q.on();else ok=!c.some(c=>c.pt)}else if(q.k==='clear'){this.c=this.foes();ok=this.c===0;if(!ok){this.hu=(this.hu||0)+dt;if(this.c<=2&&this.hu>22){this.hu=0;for(const e of g.npcs.values())if(!e.dead&&e.team===1&&A[0]){e.st=1;e.hunt=1;e.lx=A[0].x;e.lz=A[0].z;e.seen=g.time-2}}}}else if(q.k==='use')ok=this.pts.every((_,i)=>this.lo>>i&1);else if(q.k==='hold'){if(nr(this.pp))this.t+=dt;this.c=Math.max(0,Math.ceil(q.sec-this.t));ok=this.t>=q.sec}else if(q.k==='flee')ok=this.t<=0||(A.length&&A.every(a=>Math.hypot(a.x-this.pp.x,a.z-this.pp.z)>q.r));
+    if(!A.length){this.dt=(this.dt||0)+dt;if(this.dt>1){finish(this,false);return}}else this.dt=0;
+    if(ok){if(this.s+1>=this.sts.length)finish(this,true);else this.enter(this.s+1)}}}
+let ep=1;
+export function startMission(ty,i){if(!g.host)return;const o=g.M;if(o){if(o.ty===2)g.turf=rep(g.turf,o.i,'0');o.end();g.M=null}for(const n of[...g.npcs.values()])if(n.team===1&&!MAH(n))rmNpc(n);clearTraffic(c=>c.ro>0);g.gizli=0;g.doors=0;if(ty==null){payOne('*',0,'stop');return}if(ty===0&&(i>g.prog||!MIS[i]))return;if(ty===3?!SIDE[i]:ty>0&&!TURF[i])return;const M=g.M=new Mission(ty,i,++ep);g.dif=ty===0?i:Math.min(6,[...g.turf].filter(q=>q==='1').length*.7);if(M.def.time)g.gfx.setTime(M.def.time);M.enter(0)}
+const rep=(s,i,c)=>s.slice(0,i)+c+s.slice(i+1);
+function finish(M,ok){M.end();g.M=null;if(ok){payOne('*',M.def.pay,'ok');if(M.ty===0){if(M.i===g.prog)g.prog=Math.min(MIS.length,g.prog+1)}else if(M.ty<3)g.turf=rep(g.turf,M.i,'1')}else{payOne('*',0,'fail');if(M.ty===2)g.turf=rep(g.turf,M.i,'0');for(const n of[...g.npcs.values()])if(n.team===1)rmNpc(n);clearTraffic(c=>c.ro>0)}if(ok)clearTraffic(c=>c.ro>1);g.idle=0;g.last=M.def.n;SV.turf=g.turf;saveGame()}
+export function runMission(dt){if(g.M){g.M.run(dt);return}g.idle=(g.idle||0)+dt;if(g.idle>260&&R()<dt/90){const L=[...g.turf].map((c,i)=>c==='1'?i:-1).filter(i=>i>=0);g.idle=0;if(L.length&&allP().length)startMission(2,pick(L))}}
+// kurucu olmayanlarda görünüm
+export function missionView(m){if(!Array.isArray(m)){if(g.M){g.M.end();g.last=g.M.def.n;g.M=null;g.ui.stage(null)}return}const[ty,i,s,t,c,lo,e]=m.map(Number);if(!(ty>=0&&ty<4)||!(ty===0?MIS[i]:ty===3?SIDE[i]:TURF[i]))return;if(!g.M||g.M.ep!==e||g.M.i!==i||g.M.ty!==ty){if(g.M)g.M.end();g.M=new Mission(ty,i,e)}const M=g.M;if(M.s!==s&&M.sts[s])M.enter(s);M.t=t/10;M.c=c;M.lo=lo}
+export const request=(ty,i)=>{if(g.host)startMission(ty,i);else ev(ty==null?'stop':'start',ty??0,i??0)};
+export const askAlly=()=>{if(SV.money<1500)return false;if([...g.npcs.values()].filter(n=>n.team===0&&!n.dead).length>=4)return false;SV.money-=1500;saveGame();if(g.host)hire(P);else ev('ally');return true};
