@@ -1,13 +1,13 @@
 // Sürüş: kayma açılı lastik modeli, vites, çarpma; direksiyondaki eller; yol ağı
 import * as THREE from 'three';
-import {city,groundY,nearRoad} from './city.js';
+import {city,groundY,nearRoad} from './city.js';import {betonMu} from './sanayi.js';
 import {CARS,info} from './arac.js';
 import {clamp,lerp,ss,damp} from './chars.js';
 const PI=Math.PI,TOP=[.22,.40,.60,.82,1.06];
 export function carState(c){Object.assign(c,{v:c.v||0,vy:0,r:0,st:0,g:0,rpm:900,sh:0,thr:0,brk:0,slip:0,ax:0,az:0,hb:0,hp:c.hp??CARS[c.k].can})}
 // Tutunan sürüş: teker gösterdiği yere gider, yalnız el freniyle kayar.
 // I: {fwd,back,left,right,jump(el freni),sx(analog)}
-export function driveCar(c,dt,I){const D=CARS[c.k],o=c.C.o,L=2.5,nt=c.nit?1:0,hs=D.hiz*(1+.05*o.m)*(1+.20*nt),pw=D.guc*(1+.13*o.m)*(1+.85*nt)*(c.hp<=0?0:c.hp<D.can*.3?.65:1),f=c.pt&&!(I.back&&c.v>.6)?0:(I.fwd?1:0)-(I.back?1:0),V0=Math.abs(c.v),off=nearRoad(c.x,c.z).d>.6;
+export function driveCar(c,dt,I){const D=CARS[c.k],o=c.C.o,L=2.5,nt=c.nit?1:0,hs=D.hiz*(1+.05*o.m)*(1+.20*nt),pw=D.guc*(1+.13*o.m)*(1+.85*nt)*(c.hp<=0?0:c.hp<D.can*.3?.65:1),f=c.pt&&!(I.back&&c.v>.6)?0:(I.fwd?1:0)-(I.back?1:0),V0=Math.abs(c.v),off=nearRoad(c.x,c.z).d>.6&&!betonMu(c.x,c.z);
   c.thr=damp(c.thr,f>0&&c.v>-.6?1:f<0&&c.v<.6?-1:0,14,dt);c.brk=(f<0&&c.v>.6)||(f>0&&c.v<-.6)?1:0;c.hb=I.jump?1:0;
   const tg=I.sx!=null?I.sx:((I.left?1:0)-(I.right?1:0));const tm=D.tam?1:0;c.st=damp(c.st,tg,(tg?(tg*c.st<0?16:7.5):13)*(1+.35*tm),dt);c.vs=c.st*lerp(1,.38,ss(4,26,V0));
   // hız

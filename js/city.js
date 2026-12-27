@@ -1,5 +1,5 @@
 // Çekmeköy: zemin, binalar, yakın detay, ağaç, lamba, park etmiş araçlar, çarpışma
-import {ozelHazir,ozelKur} from './ozel.js';import {doguYol,doguKur,DG} from './dogu.js';import {kenarBina,kenarKur,uclar} from './kenar.js';import {cephe,CEP,TEK} from './dukkan.js';import * as THREE from 'three';
+import {ozelHazir,ozelKur} from './ozel.js';import {doguYol,doguKur,DG} from './dogu.js';import {sanayiKur} from './sanayi.js';import {kenarBina,kenarKur,uclar} from './kenar.js';import {cephe,CEP,TEK} from './dukkan.js';import * as THREE from 'three';
 import {loadGlb} from './pak.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mahSet,evler,MPAL} from './mahalle.js';
@@ -114,7 +114,7 @@ export async function loadCity(R,tick){
     for(const c of t.ca)c.id=city.solid.box(c[0],c[1],1.72,4.25,c[2],-.1,c[3]%4===3?1.8:1.35,3);
     for(const c of t.tr)city.solid.box(c[0],c[1],.26,.26,0,0,2.4,4);for(const c of t.la)c.ids=city.solid.box(c[0],c[1],.18,.18,0,0,4,4);
     t.g.visible=false;city.root.add(t.g);t.g.updateMatrixWorld(true)}
-  kenarKur(city,mats,Buf);ozelKur(city,mats,Buf);doguKur(city,mats,Buf,nearRoad,eskiY);
+  kenarKur(city,mats,Buf);ozelKur(city,mats,Buf);doguKur(city,mats,Buf,nearRoad,eskiY);sanayiKur(city,mats,Buf);
   marks();treeGeo();return city;
 }
 function signGeo(i,w,h){const g=new THREE.PlaneGeometry(w,h);const u=(i%4)/4,v=1-(Math.floor(i/4)+1)/8,a=g.attributes.uv;for(let k=0;k<4;k++)a.setXY(k,u+a.getX(k)/4,v+a.getY(k)/8);return g}
