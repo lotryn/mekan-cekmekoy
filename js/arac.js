@@ -1,5 +1,5 @@
 // Arabalar: model, boya, cam, iç mekân, göstergeler, modifiye parçaları
-import {HAF,sade} from './hafif.js';import * as THREE from 'three';
+import {HAF,ORT,sade} from './hafif.js';import * as THREE from 'three';
 import {skyHook,G as GG} from './mats.js';import {cakarTak} from './cakar.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c),PI=Math.PI;
 export const CK=['yigit','poyraz','zipkin','emektar','pera','kara','ates','sultan','boran'];
@@ -67,7 +67,7 @@ const BM={};function paint(k,r,o={},duz=0){const vn=o.vn||0,vr=o.vr||0,bt=o.bt||
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 if(uDet>.5){float a=smoothstep(.70,.14,vOp.y),b=kn(vOp*vec3(2.,5.,3.)),e=kn(vOp*vec3(9.,23.,9.));gKr=clamp(a*a*(.45+.75*b)*(.7+.5*e)+.16*smoothstep(.45,.9,vOn.y)*smoothstep(.35,.75,kn(vOp*3.1+4.)),0.,1.)*${KR.toFixed(2)}*1.6;
 gKr=min(gKr,.72);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.20,.16),gKr);float cz=smoothstep(.74,.80,kn(vec3(vOp.z*1.7,vOp.y*46.+sin(vOp.z*2.)*2.,floor(vOp.x*2.)*3.)))*smoothstep(.55,.75,kn(vOp*2.3+9.))*(1.-smoothstep(.004,.012,fwidth(vOp.y)));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.6+.10,cz*${yp?'.0':'.35'});roughnessFactor=mix(roughnessFactor,.9,clamp(gKr*1.25,0.,1.));}`)
-    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-clamp(gKr*1.5,0.,1.);\n#endif');sade(s);skyHook(s)};if(HAF){m.clearcoat=0;m.iridescence=0}return BM[id]=m}
+    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-clamp(gKr*1.5,0.,1.);\n#endif');sade(s);skyHook(s)};if(HAF)m.clearcoat=0;if(HAF||ORT)m.iridescence=0;return BM[id]=m}
 const FRN=['','#ffc21e','#7fc4ff','#ff2a1c','#b04cff'];const GM={};const glass=(f,ins)=>{const id=f*2+(ins?1:0);return GM[id]||(GM[id]=new THREE.MeshStandardMaterial({color:ins?'#0a0f0f':'#0b1012',transparent:true,opacity:ins?[.05,.16,.34,.52][f]:[.30,.55,.80,.97][f],roughness:.02,metalness:.0,envMapIntensity:ins?.35:1.7,depthWrite:false,side:ins?THREE.DoubleSide:THREE.FrontSide}))};
 // ---- jantlar
 function mg(L){let nv=0,ni=0;for(const g of L){nv+=g.p.length/3;ni+=g.i.length}const p=new Float32Array(nv*3),n=new Float32Array(nv*3),c=new Float32Array(nv*3),m=new Float32Array(nv*2),ix=new Uint32Array(ni);let a=0,b=0;for(const g of L){p.set(g.p,a*3);n.set(g.n,a*3);const k=g.p.length/3;for(let i=0;i<k;i++){c.set(g.c,(a+i)*3);m.set(g.m,(a+i)*2)}for(let i=0;i<g.i.length;i++)ix[b+i]=g.i[i]+a;a+=k;b+=g.i.length}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(p,3));q.setAttribute('normal',new THREE.BufferAttribute(n,3));q.setAttribute('color',new THREE.BufferAttribute(c,3));q.setAttribute('_mr',new THREE.BufferAttribute(m,2));q.setIndex(new THREE.BufferAttribute(ix,1));return q}

@@ -1,5 +1,5 @@
 // Dünya malzemeleri: katmanlı doku dizisi, cephe gölgelendiricisi
-import * as THREE from 'three';import {HAF,sade} from './hafif.js';
+import * as THREE from 'three';import {HAF,ORT,SADE,sade} from './hafif.js';
 export const LAYERS=['','asf','kal','top','cim','sah','siva','kir','ahsap','fayans','tugla','beton','hali'];
 const SC=[1,1/4,1/2,1/6,1/3,1/3,1/3,1/2,1/2,1/2,1/2,1/4,1/2];
 export const TEX={};
@@ -10,9 +10,9 @@ export async function loadTex(R){
   const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error(u));i.src=u});
   const L=await Promise.all(LAYERS.map((k,i)=>i?Promise.all([img(`data/t_${k}_c.jpg`),img(`data/t_${k}_n.jpg`)]):null));
   L.forEach((p,i)=>{if(!p)return;x.drawImage(p[0],0,0,S,S);c.set(x.getImageData(0,0,S,S).data,i*S*S*4);x.drawImage(p[1],0,0,S,S);n.set(x.getImageData(0,0,S,S).data,i*S*S*4)});
-  if(HAF)for(let i=3;i<n.length;i+=4)n[i]=255;else try{const y=await img('data/t_yuk.webp'),p=document.createElement('canvas');p.width=S*2;p.height=S;const q=p.getContext('2d',{willReadFrequently:true});
+  if(SADE)for(let i=3;i<n.length;i+=4)n[i]=255;else try{const y=await img('data/t_yuk.webp'),p=document.createElement('canvas');p.width=S*2;p.height=S;const q=p.getContext('2d',{willReadFrequently:true});
     for(let i=1;i<N;i++){q.drawImage(y,0,(i-1)*S,S*2,S,0,0,S*2,S);const d=q.getImageData(0,0,S*2,S).data,o=i*S*S*4;for(let v=0;v<S;v++)for(let u=0;u<S;u++){const k=o+(v*S+u)*4+3;n[k]=d[(v*S*2+u)*4];c[k]=d[(v*S*2+u+S)*4]}}}catch(e){for(let i=3;i<n.length;i+=4)n[i]=255}
-  const mk=(d,srgb)=>{const t=new THREE.DataArrayTexture(d,S,S,N);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(HAF?2:8,R.capabilities.getMaxAnisotropy());if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
+  const mk=(d,srgb)=>{const t=new THREE.DataArrayTexture(d,S,S,N);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(HAF?2:ORT?4:8,R.capabilities.getMaxAnisotropy());if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
   TEX.c=mk(c,true);TEX.n=mk(n,false);
   const T=new THREE.TextureLoader();G.sky.value=await T.loadAsync('data/t_gok.jpg');G.sky.value.generateMipmaps=false;G.sky.value.minFilter=THREE.LinearFilter;G.sky.value.flipY=false;TEX.leaf=await T.loadAsync('data/t_yap.png');TEX.leaf.colorSpace=THREE.SRGBColorSpace;TEX.sign=await T.loadAsync('data/t_tabela.jpg');TEX.sign.colorSpace=THREE.SRGBColorSpace;TEX.sign.anisotropy=8;
 }
@@ -102,7 +102,7 @@ if(gl<.5){tc=tc*1.5+.010;
   {vec2 id=floor(gP/15.),r=h22(id+51.3);if(r.x<.34){vec2 c0=(id+.5)*15.+(h22(id+77.)-.5)*9.;float R0=.22+.42*r.y;vec2 q=gP-c0;if(dot(q,q)<2.5){vec2 of=uDet>1.5?wV.xz/max(wV.y,.25)*.045*yk:vec2(0.);float d0=length(q)-R0-(vn(gP*4.3)-.5)*.34;q-=of*(1.-smoothstep(-.12,0.,d0));float nz=(vn((c0+q)*4.3)-.5)*.34+(vn((c0+q)*17.)-.5)*.05,d=length(q)-R0-nz;cuk=(1.-smoothstep(-.02,.012+px,d))*ya;
     vec3 ck2=texture(tC,vec3((c0+q)*.55,1.)).rgb*1.9+vec3(.035,.028,.02);tc=mix(tc,ck2*(.62+.5*vn((c0+q)*31.)),cuk);float dv=smoothstep(-.17,.0,d)*cuk;sN-=normalize(q+1e-4)*dv*.9;gCav*=1.-.45*dv;gRel*=1.-.65*cuk*smoothstep(-.09,.0,d)*step(0.,dot(q,uSunW.xz));}}}
  }
- float lo=vn(vBp.xz*.21+7.)*.48+vn(vBp.xz*.83+2.)*.30+vn(vBp.xz*3.1)*.15+(1.-dot(t2,vec3(.6)))*.07;gPud=smoothstep(.725-.20*uWet,.80-.16*uWet,lo)*step(.01,uWet);gPud=max(gPud,cuk*smoothstep(.10,.45,uWet));gWet=clamp(max(gWet,uWet*.55*(.5+n1))+gPud,0.,1.);}
+ float lo=${SADE?'uWet<.01?0.:':''}vn(vBp.xz*.21+7.)*.48+vn(vBp.xz*.83+2.)*.30+vn(vBp.xz*3.1)*.15+(1.-dot(t2,vec3(.6)))*.07;gPud=smoothstep(.725-.20*uWet,.80-.16*uWet,lo)*step(.01,uWet);gPud=max(gPud,cuk*smoothstep(.10,.45,uWet));gWet=clamp(max(gWet,uWet*.55*(.5+n1))+gPud,0.,1.);}
 else if(gl<1.5||gl>4.5){if(gl>1.5){tc=vec3(.34,.335,.32)*(.80+.35*n2)*(.85+.3*n3);if(gl>5.5)tc*=1.05;}else{tc*=.90+.2*n3;if(uDet>.5&&dst<60.){float ya=1.-smoothstep(30.,60.,dst);vec2 k=floor(gUv*5.);float r=h21(k+floor(gP*.02));tc*=1.+(h21(k+4.)-.5)*.24*ya;sN+=(h22(k+8.)-.5)*.10*step(.72,r)*ya;
  if(r>.90){vec3 v3=vor(gP*3.7+r*9.);float m=1.-smoothstep(.022,.045+length(fwidth(gP))*2.,v3.x);tc*=1.-.7*m*ya;sN+=v3.yz*m*.5*ya;gCav*=1.-.4*m*ya;}
  float yo=smoothstep(.62,.80,vn(gP*.55+13.))*(1.-smoothstep(.30,.62,texture(tN,vec3(gUv,ly)).a));tc=mix(tc,vec3(.055,.085,.028),yo*.75*ya);}}gWet=uWet*.45*(.4+n1);gPud=smoothstep(.80-.16*uWet,.88-.12*uWet,vn(vBp.xz*.3+5.))*step(.05,uWet)*.7;gWet=max(gWet,gPud);}
@@ -114,12 +114,13 @@ diffuseColor.rgb*=tc;
 #endif
 gNt=texture(tN,vec3(gUv,ly)).xyz*2.-1.;
 #ifdef GROUND
-if(gl<.5){vec3 d2=texture(tN,vec3(gUv*2.7,ly)).xyz*2.-1.;gNt=normalize(vec3(gNt.xy*(uDet>.5?.40:.34)+d2.xy*(uDet>.5?.46:.30),gNt.z));}gNt=normalize(vec3(gNt.xy+sN,gNt.z));gNt=normalize(vec3(gNt.xy*(1.-gPud)*(1.-.45*gWet),gNt.z));
+if(gl<.5${SADE?'&&dst<22.':''}){vec3 d2=texture(tN,vec3(gUv*2.7,ly)).xyz*2.-1.;gNt=normalize(vec3(gNt.xy*(uDet>.5?.40:.34)+d2.xy*(uDet>.5?.46:.30),gNt.z));}gNt=normalize(vec3(gNt.xy+sN,gNt.z));gNt=normalize(vec3(gNt.xy*(1.-gPud)*(1.-.45*gWet),gNt.z));
 if(uRain>.02&&gWet>.25){vec2 rp=vec2(0.);for(int i=0;i<2;i++){vec2 q=vBp.xz*(i==0?2.6:3.7)+float(i)*17.3,c=floor(q);float h=h21(c+float(i)*5.),tt=fract(uTm*(1.1+h)+h*7.);vec2 o=fract(q)-.5-(vec2(h21(c+3.1),h21(c+7.7))-.5)*.5;float d=length(o),w=sin((d-tt*.42)*62.)*exp(-abs(d-tt*.42)*26.)*(1.-tt);rp+=o/(d+1e-3)*w*step(h21(c+floor(uTm*(1.1+h)+h*7.)),uRain);}gNt=normalize(vec3(gNt.xy+rp*.55*max(gPud,.35),gNt.z));}
 #endif
 }
 #ifndef GROUND
-if(vK.w>.5&&vK.w<1.5)diffuseColor.rgb*=uPaint*vPt;
+${SADE?`if(vK.w>2.5){vec2 tn=normalize(vec2(-vBn.z,vBn.x)+1e-5);float t=dot(vBp.xz,tn);if(abs(fract(t/.16)-.5)*.16>.5*max(.024,1.15*fwidth(t)))discard;}
+`:''}if(vK.w>.5&&vK.w<1.5)diffuseColor.rgb*=uPaint*vPt;
 #if !defined(INSTP)&&!defined(LMAP)
 if(uDet>.5&&ly<.5&&vBn.y>.95&&vK.y<1.&&abs(vK.z-190.)<.5){vec3 v=vor(vBp.xz*2.1+(vn(vBp.xz*3.)-.5)*.6);float y=vn(vBp.xz*.7+5.)*.45+vn(vBp.xz*5.1)*.33+vn(vBp.xz*23.)*.22;if(y<.36+.05*vn(vBp.xz*.11)||v.x<.012*step(.5,vn(vBp.xz*.4)))discard;diffuseColor.rgb*=.58+.5*smoothstep(.36,.62,y);}
 #endif
@@ -137,9 +138,9 @@ if(gLy>.5){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(gUv
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 #ifndef GROUND
 #ifdef INSTP
-if(vK.w>1.5)totalEmissiveRadiance+=diffuseColor.rgb*.10;
+if(vK.w>1.5&&vK.w<2.5)totalEmissiveRadiance+=diffuseColor.rgb*.10;
 #else
-if(vK.w>1.5)totalEmissiveRadiance+=diffuseColor.rgb*1.7;
+if(vK.w>1.5&&vK.w<2.5)totalEmissiveRadiance+=diffuseColor.rgb*1.7;
 #endif
 #endif`);
     if(ground)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
@@ -149,6 +150,7 @@ if(vK.x>4.5&&vK.x<5.5)normal=normalize(cross(dFdx(-vViewPosition),dFdy(-vViewPos
     if(lm)s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
 iblIrradiance=vec3(0.);{vec3 lt=texture2D(lightMap,vLightMapUv).rgb;lt=lt*lt*4.;irradiance+=lt*3.14159*uLm;radiance*=clamp(dot(lt,vec3(.33))*1.5,0.,1.);}`);
   };
+  if(ORT){const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);sade(s)}}
   m.customProgramCacheKey=()=>'w'+(lm?1:0)+(ground?1:0)+(inst?1:0);
   return m;
 }
@@ -166,10 +168,11 @@ diffuseColor.rgb*=tc;
 #endif
 }
 #ifndef GROUND
+if(vK.w>2.5){vec2 tn=normalize(vec2(-vBn.z,vBn.x)+1e-5);float t=dot(vBp.xz,tn);if(abs(fract(t/.16)-.5)*.16>.5*max(.024,1.15*fwidth(t)))discard;}
 if(vK.w>.5&&vK.w<1.5)diffuseColor.rgb*=uPaint*vPt;
 #endif`).replace('#include <roughnessmap_fragment>',ground?'float roughnessFactor=mix(.92,.30,gWet);':'float roughnessFactor=clamp(vK.z/255.,.05,1.);if(gLy>8.5&&gLy<9.5)roughnessFactor=.22;if(gLy>7.5&&gLy<8.5)roughnessFactor=.42;').replace('#include <metalnessmap_fragment>',ground?'float metalnessFactor=0.;':'float metalnessFactor=vK.y/255.;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 #ifndef GROUND
-if(vK.w>1.5)totalEmissiveRadiance+=diffuseColor.rgb*1.4;
+if(vK.w>1.5&&vK.w<2.5)totalEmissiveRadiance+=diffuseColor.rgb*1.4;
 #endif`);if(!lm)skyHook(s,ground?0.:.8);else s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
 iblIrradiance=vec3(0.);{vec3 lt=texture2D(lightMap,vLightMapUv).rgb;lt=lt*lt*4.;irradiance+=lt*3.14159*uLm;radiance*=clamp(dot(lt,vec3(.33))*1.5,0.,1.);}`)}
 export function facadeMaterial(){
@@ -268,5 +271,5 @@ vAo=aAo;{vec4 iw=instanceMatrix[3];float a=sin(uT*1.3+iw.x*.7+position.y)*.035+s
 float bk=pow(clamp(dot(-geometryViewDir,directionalLights[0].direction),0.,1.),2.5)*.9+.22;reflectedLight.directDiffuse+=material.diffuseColor*vec3(1.05,1.25,.45)*directionalLights[0].color*gSunSh*bk*ao*.32;
 #endif
 reflectedLight.directDiffuse*=mix(.45,1.25,ao);reflectedLight.indirectDiffuse*=mix(.5,1.95,ao);}`);skyHook(s,0.);};
-  m.customProgramCacheKey=()=>'leaf';return m;
+  m.defines={YAP:1};m.customProgramCacheKey=()=>'leaf';return m;
 }
