@@ -10,7 +10,7 @@ const ad=c=>c.t?'motor':CARS[c.k].name;
 const pak=(c,n,am)=>[n,c.t?1:0,c.t?c.mc:c.k,c.t?0:c.mod,Math.round(c.x*100)/100,Math.round(c.z*100)/100,Math.round(c.yaw*1000)/1000,c.t?1:Math.round(Math.max(0,Math.min(1,c.hp/CARS[c.k].can))*100)/100,c.pt?1:0,c.shp||net.me,am];
 const ac=a=>{if(!Array.isArray(a)||a.length!==11)return null;const[n,t,k,m,x,z,y,h,pt,sh,am]=a;if(![n,x,z,y,h].every(v=>typeof v==='number'&&isFinite(v))||Math.abs(x)>1600||Math.abs(z)>1000||typeof sh!=='string'||sh.length>80)return null;if(t?!(Number.isInteger(k)&&k>=0&&k<=5):!(CK.includes(k)&&/^\d{7,8}[0-9a-z]{0,19}$/.test(m)))return null;return{n,t:t?1:0,k,m,x,z,y,h:Math.max(0,Math.min(1,h)),pt:pt?1:0,sh,am:am?1:0}};
 function koy(o){const c=makeVeh(o.t,o.k,o.t?undefined:o.m);Object.assign(c,{x:o.x,z:o.z,yaw:o.y,v:0,vy:0,r:0,st:0});if(!o.t){c.hp=CARS[o.k].can*o.h;c.pt=o.pt;poseCarC(c,.1,false)}if(o.sh!==net.me)c.shp=o.sh;g.gfx.scene.add(c.m);P.car=c;P.takT=g.time+1.2;return c}
-const birak=()=>{if(!P.car)return;g.gfx.scene.remove(P.car.m);P.wh=null;if(g.mir)g.mir.at(null);P.car=null};
+const birak=()=>{if(!P.car)return;g.gfx.scene.remove(P.car.m);P.car.C&&P.car.C.birak();P.wh=null;if(g.mir)g.mir.at(null);P.car=null};
 // am 1: binip sür, 0: yalnızca kendi arabamı geri al
 export function iste(r,am){if(bek&&g.time-bek.t<1.6)return;bek={id:r.id,n:++no,t:g.time,am};ev('tak',r.id,[bek.n,am?1:0])}
 export function iade(c){if(c&&c.shp&&!c.wr&&g.rem.has(c.shp))ev('iade',c.shp,pak(c,++no,0))}

@@ -1,5 +1,5 @@
 // Karakterler: iskelet çözücü (IK), yürüyüş, nişan, oturma, ragdoll
-import * as THREE from 'three';import {sopaMesh,SOPA} from './guns.js';
+import {HAF} from './hafif.js';import * as THREE from 'three';import {sopaMesh,SOPA} from './guns.js';
 const SOG=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 // vuruş yolu: [t, el (gövdeye göre), sopa yönü]
 const SY=[[0,[-.17,.02,.26],[-.30,.93,-.20]],[.24,[-.24,.10,.16],[-.55,.62,-.56]],[.46,[-.03,.02,.44],[-.10,.10,.99]],[.68,[.18,.0,.34],[.93,.12,.34]],[.84,[.12,.02,.30],[.45,.80,.10]],[1,[-.17,.02,.26],[-.30,.93,-.20]]];
@@ -75,7 +75,7 @@ export class Actor{
   }
   tint(top,bot){const u=this.mat.userData.u;if(top!=null){u.top.value.set(top);u.amt.value.x=1}if(bot!=null){u.bot.value.set(bot);u.amt.value.y=1}}
   renk(t,b,s,h){const u=this.mat.userData.u;for(const[c,k,v,n]of[[t,'top','amt','x'],[b,'bot','amt','y'],[s,'ayk','am2','x'],[h,'sac','am2','y']]){if(c)u[k].value.set(c);u[v].value[n]=c?1:0}}
-  setLod(i){for(let k=0;k<this.lods.length;k++)this.lods[k].visible=k===i}
+  setLod(i){if(HAF&&this.lods.length>1)i=Math.min(this.lods.length-1,Math.max(1,i));for(let k=0;k<this.lods.length;k++)this.lods[k].visible=k===i}
   dispose(){this.mat.dispose();this.skel.dispose&&this.skel.dispose()}
   // çocuk kemiğin model uzayındaki yeri
   at(n){const P=this.lib.par[n];return this.p[n].copy(this.lib.off[n]).applyQuaternion(this.w[P]).add(this.p[P])}

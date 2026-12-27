@@ -5,7 +5,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {G} from './mats.js';
+import {G} from './mats.js';import {HAF} from './hafif.js';
 // ---- atmosfer: tek saçılım (Rayleigh + Mie + ozon). Aynı hesap GPU'da gökyüzü tablosu, CPU'da ufuk rengi için
 const ATM=`const vec3 bR=vec3(5.8e-3,13.5e-3,33.1e-3),bO=vec3(.65e-3,1.88e-3,.085e-3);const float bM=9.0e-3;
 float tp(vec3 o,vec3 d){float b=dot(o,d),c=dot(o,o)-6420.*6420.;return -b+sqrt(max(b*b-c,0.));}
@@ -114,8 +114,8 @@ if(y>.01){vec2 p=v.xz/(y+.12)*1.15+t*.004;float f=fb(p),g=fb(p+sd.xz*.12);float 
 c+=sc*(1.-yg)*smoothstep(.99955,.9998,s)*(night>.5?3.:14.);gl_FragColor=vec4(c,1.);}`}));this.sky.frustumCulled=false;this.sky.renderOrder=-10;this.scene.add(this.sky);
     this.pm=new THREE.PMREMGenerator(this.R);
     this.lt=new THREE.WebGLRenderTarget(128,64,{type:THREE.HalfFloatType,depthBuffer:false});this.lq=new FullScreenQuad(new THREE.ShaderMaterial({uniforms:{s:{value:new THREE.Vector3()}},vertexShader:FSV,fragmentShader:'varying vec2 vUv;uniform vec3 s;'+ATM+'void main(){float a=(vUv.x-.004)/.992*3.14159,y=clamp((vUv.y-.008)/.984,0.,1.);y=max(y*y,.0025);float r=sqrt(1.-y*y);gl_FragColor=vec4(sac(vec3(cos(a)*r,y,sin(a)*r),normalize(vec3(length(s.xz),max(s.y,.012),0.))),1.);}',depthTest:false,depthWrite:false}));this.sky.material.uniforms.lut.value=this.lt.texture;
-    this.lights=[];for(let i=0;i<5;i++){const l=new THREE.PointLight('#ffd9a0',0,14,1.8);this.scene.add(l);this.lights.push(l)}
-    this.flash=new THREE.PointLight('#ffc070',0,11,2);this.scene.add(this.flash);this.vflash=new THREE.PointLight('#ffc070',0,3,1.6);this.vm.add(this.vflash);this.vin=new THREE.PointLight('#ffe0b0',0,6,1.2);this.vin.position.set(-.6,.9,.4);this.vm.add(this.vin);
+    this.lights=[];for(let i=0;i<(HAF?2:5);i++){const l=new THREE.PointLight('#ffd9a0',0,14,1.8);this.scene.add(l);this.lights.push(l)}
+    this.flash=new THREE.PointLight('#ffc070',0,11,2);if(!HAF)this.scene.add(this.flash);this.vflash=new THREE.PointLight('#ffc070',0,3,1.6);this.vm.add(this.vflash);this.vin=new THREE.PointLight('#ffe0b0',0,6,1.2);this.vin.position.set(-.6,.9,.4);this.vm.add(this.vin);
     this.hl=new THREE.SpotLight('#ffedd0',0,48,.62,.7,1.1);this.scene.add(this.hl,this.hl.target);
     this.q={};this.setTime('aksam')
   }

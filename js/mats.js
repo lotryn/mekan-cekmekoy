@@ -1,18 +1,18 @@
 // Dünya malzemeleri: katmanlı doku dizisi, cephe gölgelendiricisi
-import * as THREE from 'three';
+import * as THREE from 'three';import {HAF,sade} from './hafif.js';
 export const LAYERS=['','asf','kal','top','cim','sah','siva','kir','ahsap','fayans','tugla','beton','hali'];
 const SC=[1,1/4,1/2,1/6,1/3,1/3,1/3,1/2,1/2,1/2,1/2,1/4,1/2];
 export const TEX={};
 export async function loadTex(R){
-  const S=512,N=LAYERS.length,c=new Uint8Array(S*S*4*N).fill(255),n=new Uint8Array(S*S*4*N);
+  const S=HAF?256:512,N=LAYERS.length,c=new Uint8Array(S*S*4*N).fill(255),n=new Uint8Array(S*S*4*N);
   for(let i=0;i<n.length;i+=4){n[i]=128;n[i+1]=128;n[i+2]=255;n[i+3]=255}
   const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});
   const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error(u));i.src=u});
   const L=await Promise.all(LAYERS.map((k,i)=>i?Promise.all([img(`data/t_${k}_c.jpg`),img(`data/t_${k}_n.jpg`)]):null));
   L.forEach((p,i)=>{if(!p)return;x.drawImage(p[0],0,0,S,S);c.set(x.getImageData(0,0,S,S).data,i*S*S*4);x.drawImage(p[1],0,0,S,S);n.set(x.getImageData(0,0,S,S).data,i*S*S*4)});
-  try{const y=await img('data/t_yuk.webp'),p=document.createElement('canvas');p.width=S*2;p.height=S;const q=p.getContext('2d',{willReadFrequently:true});
+  if(HAF)for(let i=3;i<n.length;i+=4)n[i]=255;else try{const y=await img('data/t_yuk.webp'),p=document.createElement('canvas');p.width=S*2;p.height=S;const q=p.getContext('2d',{willReadFrequently:true});
     for(let i=1;i<N;i++){q.drawImage(y,0,(i-1)*S,S*2,S,0,0,S*2,S);const d=q.getImageData(0,0,S*2,S).data,o=i*S*S*4;for(let v=0;v<S;v++)for(let u=0;u<S;u++){const k=o+(v*S+u)*4+3;n[k]=d[(v*S*2+u)*4];c[k]=d[(v*S*2+u+S)*4]}}}catch(e){for(let i=3;i<n.length;i+=4)n[i]=255}
-  const mk=(d,srgb)=>{const t=new THREE.DataArrayTexture(d,S,S,N);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
+  const mk=(d,srgb)=>{const t=new THREE.DataArrayTexture(d,S,S,N);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(HAF?2:8,R.capabilities.getMaxAnisotropy());if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
   TEX.c=mk(c,true);TEX.n=mk(n,false);
   const T=new THREE.TextureLoader();G.sky.value=await T.loadAsync('data/t_gok.jpg');G.sky.value.generateMipmaps=false;G.sky.value.minFilter=THREE.LinearFilter;G.sky.value.flipY=false;TEX.leaf=await T.loadAsync('data/t_yap.png');TEX.leaf.colorSpace=THREE.SRGBColorSpace;TEX.sign=await T.loadAsync('data/t_tabela.jpg');TEX.sign.colorSpace=THREE.SRGBColorSpace;TEX.sign.anisotropy=8;
 }
@@ -63,6 +63,7 @@ vPt=aPaint;
 #endif`);
     if(!ground)s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=vec4(pow(color.rgb,vec3(2.2)),1.);');
     const lay=ground?`float gl=vK.x;float ly=gl<.5?1.:gl<1.5?2.:gl<2.5?3.:gl<3.5?4.:gl<4.5?5.:11.;`:`float ly=vK.x;`;
+    if(HAF){sade2(s,ground,lm,lay);return}
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 precision highp sampler2DArray;uniform sampler2DArray tC,tN;uniform vec3 uPaint;uniform float uNight,uLm,uWet,uRain,uTm,uDet;uniform vec3 uSunW;float gRel=1.,gCav=1.,gPas=0.;flat varying vec4 vK;float gWet,gPud;varying vec3 vBp,vBn,vPt;vec3 gNt;vec3 gAx;vec2 gUv;float gLy;
 float gsc(float l){return l<1.5?.25:l<2.5?.5:l<3.5?.1667:l<5.5?.3333:l<6.5?.3333:l<10.5?.5:l<11.5?.25:.5;}
@@ -152,6 +153,25 @@ iblIrradiance=vec3(0.);{vec3 lt=texture2D(lightMap,vLightMapUv).rgb;lt=lt*lt*4.;
   return m;
 }
 // Bina cephesi: pencere, denizlik, dükkân, sıva hepsi piksel gölgelendiricide; pencereler gerçekten girintili görünür
+// hafif: tek doku, iki gürültü, normal haritası yok
+function sade2(s,ground,lm,lay){s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+precision mediump sampler2DArray;uniform sampler2DArray tC;uniform vec3 uPaint;uniform float uNight,uLm,uWet;flat varying vec4 vK;varying vec3 vBp,vBn,vPt;float gWet=0.,gLy=0.;
+float gsc(float l){return l<1.5?.25:l<2.5?.5:l<3.5?.1667:l<5.5?.3333:l<6.5?.3333:l<10.5?.5:l<11.5?.25:.5;}
+${NOISE}`).replace('#include <map_fragment>',`${lay}
+gLy=ly;vec3 an=abs(vBn);if(ly>.5){vec2 bu=an.y>an.x&&an.y>an.z?vBp.xz:an.x>an.z?vBp.zy:vBp.xy;vec3 tc=texture(tC,vec3(bu*gsc(ly),ly)).rgb;
+#ifdef GROUND
+float n1=vn(vBp.xz*.045),n2=vn(vBp.xz*.35);tc*=.78+.30*n1+.16*n2;if(gl<.5){float l=dot(tc,vec3(.3,.6,.1));tc=mix(vec3(l),tc,.35)*vec3(.94,.97,1.03)*.98+.004;}else if(gl<1.5)tc*=1.;else if(gl>4.5)tc=vec3(.34,.335,.32)*(.92+.30*n2);else tc*=1.;gWet=uWet*(gl<1.5?.5:.25)*(.4+n1);diffuseColor.rgb=tc*(1.-.48*gWet);
+#else
+diffuseColor.rgb*=tc;
+#endif
+}
+#ifndef GROUND
+if(vK.w>.5&&vK.w<1.5)diffuseColor.rgb*=uPaint*vPt;
+#endif`).replace('#include <roughnessmap_fragment>',ground?'float roughnessFactor=mix(.92,.30,gWet);':'float roughnessFactor=clamp(vK.z/255.,.05,1.);if(gLy>8.5&&gLy<9.5)roughnessFactor=.22;if(gLy>7.5&&gLy<8.5)roughnessFactor=.42;').replace('#include <metalnessmap_fragment>',ground?'float metalnessFactor=0.;':'float metalnessFactor=vK.y/255.;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+#ifndef GROUND
+if(vK.w>1.5)totalEmissiveRadiance+=diffuseColor.rgb*1.4;
+#endif`);if(!lm)skyHook(s,ground?0.:.8);else s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+iblIrradiance=vec3(0.);{vec3 lt=texture2D(lightMap,vLightMapUv).rgb;lt=lt*lt*4.;irradiance+=lt*3.14159*uLm;radiance*=clamp(dot(lt,vec3(.33))*1.5,0.,1.);}`)}
 export function facadeMaterial(){
   const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.9});
   m.onBeforeCompile=s=>{
@@ -231,7 +251,7 @@ diffuseColor.rgb=c;`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 Tn=normalize((viewMatrix*vec4(T0,0.)).xyz),Bn=normalize((viewMatrix*vec4(0,1,0,0.)).xyz);normal=normalize(Tn*gN2.x*.8*(1.-far)+Bn*gN2.y*.8*(1.-far)+normal);}`)
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;');
-    // renk çarpımı map aşamasında gerekli
+    sade(s);// renk çarpımı map aşamasında gerekli
     skyHook(s,1.6);s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor=mix(material.specularColor,vec3(.11),gGl);material.specularColorBlended=mix(material.specularColorBlended,vec3(.11),gGl);');
     s.fragmentShader=s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor=vec4(diffuse*vColor.rgb,opacity);');
   };

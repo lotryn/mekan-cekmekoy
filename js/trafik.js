@@ -10,7 +10,7 @@ export const T={cars:new Map(),peds:new Map(),id:1,pid:1,horn:[],raid:null,sk:nu
 export function initTraffic(){buildRoads();T.sk=new Skid(g.gfx.scene);T.eng=new Loop('eng2','sfx',0)}
 const aiMod=(id,ro)=>{const h=(id*7919)%97;return ro===3?emod({r:[0,7,4,8][h%4],b:0,j:0,f:0,e:0,n:0,m:0,s:0}):ro===0?emod({r:[0,1,4,5,6,7,0,8,3][h%9],b:h%5===0?1:0,j:h%4===1?1:0,f:h%6===0?2:0,e:0,n:0,m:0,s:0}):ro===2?emod({r:1,b:2,j:1,f:2,e:1,n:0,m:2,s:0}):emod({r:2,b:1,j:1,f:3,e:1,n:0,m:1,s:0})};
 function mk(id,ro,k,x,z,yaw){const c=makeVeh(0,k,aiMod(id,ro));Object.assign(c,{id,ro,x,z,yaw,hp:[300,340,420,300][ro],mh:[300,340,420,300][ro],cd:ro===3?0:90,cs:ro===0||ro===3?0:100,shot:0,sv:0,ay:yaw,ap:0,w:ro===2?'P30L':['AK47','M4','G34'][id%3],fl:0,off:1.2,ai:1});g.gfx.scene.add(c.m);T.cars.set(id,c);return c}
-export function rmCar(c){g.gfx.scene.remove(c.m);for(const k of['aD','aS'])if(c[k]){g.gfx.scene.remove(c[k].group);c[k].dispose();c[k]=null}T.cars.delete(c.id)}
+export function rmCar(c){g.gfx.scene.remove(c.m);c.C&&c.C.birak();for(const k of['aD','aS'])if(c[k]){g.gfx.scene.remove(c[k].group);c[k].dispose();c[k]=null}T.cars.delete(c.id)}
 export function rmPed(p){if(p.a){g.gfx.scene.remove(p.a.group);p.a.dispose()}T.peds.delete(p.id)}
 export function clearTraffic(f=()=>1){for(const c of[...T.cars.values()])if(f(c))rmCar(c)}
 export function wipe(){clearTraffic();for(const p of[...T.peds.values()])rmPed(p);T.eng&&T.eng.set(0,1);for(const r of g.rem.values())r.hornL&&r.hornL.set(0,1)}
