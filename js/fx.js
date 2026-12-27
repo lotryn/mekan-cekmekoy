@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {caseGeo,shellGeo,gunMaterial} from './guns.js';
 import {play} from './audio.js';
-const N=900,V=THREE.Vector3;
+const N=1500,V=THREE.Vector3;
 export class Fx{
   constructor(scene,vm,gfx){this.sc=scene;this.gfx=gfx;this.P=[];
     const g=this.g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);

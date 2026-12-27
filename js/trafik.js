@@ -1,5 +1,6 @@
 // Trafik, kovalamaca arabaları, mahalleli. Kurucu hesaplar, diğerleri paketten okur.
 import * as THREE from 'three';
+import {G as GG} from './mats.js';
 import {g,P,SV,spawn,navAt,payOne,allP,ev,hurtMe,insideVen,shotView,wrap,dmgPlayer,blast,heat} from './game.js';
 import {city,groundY,nearRoad} from './city.js';import {net,enc,dec} from './net.js';import {S} from './settings.js';import {play,Loop} from './audio.js';
 import {Actor,clamp,lerp,ss,damp} from './chars.js';import {GUNS,ORDER,Gun} from './guns.js';
@@ -116,9 +117,16 @@ export function readT(H){if(!Array.isArray(H))return;const[s,q]=H.map(x=>String(
   live=new Set();for(let o=0;o+PL<=q.length;o+=PL){const id=dec(q,o,1),x=dec(q,o+1,3)/230-1600,z=dec(q,o+4,3)/230-1600;live.add(id);let p=T.peds.get(id);const s8=dec(q,o+8,1);if(p&&(p.dead&&s8%10!==5||(p.lk||0)!==Math.floor(s8/10))){rmPed(p);p=null}if(!p)T.peds.set(id,p={id,ped:1,hp:55,x,z,yaw:0,lk:Math.floor(s8/10)});p.x=x;p.z=z;p.yaw=dec(q,o+7,1)/90*6.2832;p.st=s8%10;if(p.st===5&&!p.dead){p.dead=true;p.ldx=p.x-P.x;p.ldz=p.z-P.z}}for(const p of[...T.peds.values()])if(!live.has(p.id))rmPed(p)}
 // ---------- görünüm (herkeste)
 const TOPS=['#3b4a5a','#6b5a44','#4a5a3e','#7a3b32','#2f3338','#8a8378','#3a3550','#54606a'],BOT=['#23262b','#2c3440','#3a3128','#1d1f22'];
+// zemine göre: asfaltta lastik dumanı, toprakta toz, ıslakta su serpintisi
+const _z={},gunL=()=>1-.72*Math.min(1,(g.gfx.gece||0)*1.1);
+export function zeminFx(c,dt,near,zr,zf,w,sl){if(near>85)return;const v=Math.abs(c.v),fx=g.fx,n=Math.sin(c.yaw),k=Math.cos(c.yaw);c.zt=(c.zt??0)-dt;if(c.zt<=0){c.zt=.12;const q=nearRoad(c.x,c.z,-1,_z);c.zy=q.d<.15?0:q.d<2.6?.3:1;c.zi=c.x>1080&&q.r&&q.d<.5&&/^(Gölet|Orman)/.test(q.r.nm||'')?1:0}const top=c.zi?1:c.zy||0,su=GG.wet.value>.45?Math.min(1,(GG.wet.value-.45)*2.2):0,L=gunL(),yol=1-top,sg=Math.sign(c.v||1);
+  const P=(s,z,vb,vy,s0,s1,r,gg,b,a,om,gr,dr)=>fx.p(c.x+k*w*s+n*z+(R()-.5)*.12,(c.y||0)+.22,c.z-n*w*s+k*z+(R()-.5)*.12,-n*sg*vb+(R()-.5)*1.1,vy,-k*sg*vb+(R()-.5)*1.1,s0,s1,r*L,gg*L,b*L,a,om,0,gr,dr);
+  if(sl>.34&&yol>.5&&su<.6){const u=Math.min(1.3,sl);let m=dt*(46+80*u)*(1-su);while(R()<m){m--;const s=w?R()<.5?1:-1:0;P(s,zr,.6+R()*1.2,.35+R()*.7,.20,1.5+R()*1.6*u,.66,.66,.68,.24+.20*Math.min(1,u),1.5+R()*1.8,-.22,1.3)}}
+  if(top>.2&&v>3.5&&su<.4){let m=dt*Math.min(80,(v*2.4+sl*60))*top;while(R()<m){m--;const s=w?R()<.5?1:-1:0,t=.85+R()*.25;P(s,R()<.7?zr:zf,.8+v*.05,.5+R()*.9,.18,1.1+R()*1.5+v*.03,.47*t,.385*t,.28*t,(.20+.18*Math.min(1,v/20))*(.5+.5*top),1.2+R()*1.6,-.05,1.2)}
+    if((sl>.3||v>12)&&R()<dt*22*top)P(w?R()<.5?1:-1:0,zr,2+v*.12,1.6+R()*2.2,.035,.02,.20,.155,.11,1,.5+R()*.3,9,.3)}
+  if(su>.05&&v>6){let m=dt*Math.min(90,v*3.6)*su;while(R()<m){m--;const s=w?R()<.5?1:-1:0;P(s,R()<.75?zr:zf,1+v*.10,.9+R()*1.3+v*.03,.10,.7+R()*.8+v*.015,.62,.66,.70,.17+.12*Math.min(1,v/25),.45+R()*.5,2.2,1.1)}}}
 export function carFx(c,dt,near){ // iz, duman, yangın
-  const sl=c.slip||0;for(const i of[2,3])T.sk.wheel(c,i,sl>.34&&near<70,clamp(sl*.8,.2,.62));if(near>70)return;const fx=g.fx;
-  if(sl>.42&&R()<dt*34){const s=R()<.5?1:-1,k=Math.cos(c.yaw),n=Math.sin(c.yaw),zz=c.C.i.zr;fx.p(c.x+k*.68*s+n*zz,(c.y||0)+.12,c.z-n*.68*s+k*zz,-n*1.2+(R()-.5),.5+R()*.6,-k*1.2+(R()-.5),.22,1.1+R()*.7,.55,.55,.56,.30*Math.min(1,sl),1.1+R()*.8,0,-.25,1.2)}
+  const sl=c.slip||0;zeminFx(c,dt,near,c.C.i.zr,c.C.i.zf??-c.C.i.zr,.68,sl);for(const i of[2,3])T.sk.wheel(c,i,sl>.34&&near<70,clamp(sl*.8,.2,.62));if(near>70)return;const fx=g.fx;
   const h=c.hp/(c.mh||CARS[c.k].can),wk=c.gone||c.wr,yn=c.yn||wk;if(wk)c.yan=(c.yan||0)+dt;else c.yan=0;const sn=c.yan>22,lv=wk?sn?1:3:c.yn?3:c.pt?2:h<.28?1.5:h<.55?1:0;
   if(lv&&R()<dt*[0,8,34,34][Math.floor(lv)]){const n=Math.sin(c.yaw),k=Math.cos(c.yaw),z=c.C.i.L-.70,d=lv>=2?.018:lv>1?.09:.42,a=lv>=2?.96:lv>1?.55:.30,x=c.x+n*z+k*(R()-.5)*.8,zz=c.z+k*z-n*(R()-.5)*.8;fx.p(x,(c.y||0)+.92,zz,(R()-.5)*.5,1.3+R()*1.1,(R()-.5)*.5,.17+lv*.03,(lv>=2?1.25:.85)+R()*.6,d,d,d*1.02,a,(lv>=2?2.6:1.5)+R()*1.2,0,-.45,.5);if(yn&&!sn&&R()<.9)fx.p(x,(c.y||0)+.85,zz,0,1.6+R()*1.4,0,.30,.10,7,2.8,.5,.9,.4+R()*.3,1)}
   // egzoz
