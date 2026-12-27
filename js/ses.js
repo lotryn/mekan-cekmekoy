@@ -23,7 +23,7 @@ const kisiYer=k=>{const bp=barKisi(k);if(bp)return bp;if(k==='cemal')return US.p
 // arkadaşın konuştuğu kişi senin tarafında da duyulur
 export function sesEv(r,a){if(!M||typeof a!=='string')return;const m=/^([a-zA-Z0-9]{2,8})\.(\d{1,3})$/.exec(a);if(!m||!M.v[m[1]]||!M.v[m[1]][+m[2]])return;if(Math.hypot(r.x-P.x,r.z-P.z)>30)return;soyle(m[1],+m[2],{p:kisiYer(m[1])||(()=>({x:r.x,y:1.5,z:r.z})),g:.9})}
 // ---- mekândan Kadir: iş anlatır, dönünce karşılar
-export function gorevSes(ty,i){const n=ty===0?i:ty===3?9+i:ty===1?13:14;if(n<20)setTimeout(()=>soyle('kadir',n,{tel:1,kanal:'tel',sonra:1}),900)}
+export function gorevSes(ty,i,m){const n=ty===0?(m??99):ty===3?9+i:ty===1?13:14;if(n<20)setTimeout(()=>soyle('kadir',n,{tel:1,kanal:'tel',sonra:1}),900)}
 export function gorevSon(ok,ogr){if(ogr&&ok){soyle('cemal',5,{tel:1,kanal:'tel'});return}setTimeout(()=>soyle('kadir',ok?15+Math.floor(R()*3):18+Math.floor(R()*2),{tel:1,kanal:'tel'}),700)}
 export const cekiciSes=k=>soyle('cemal',k?4:3,{tel:1,kanal:'tel',g:.9});
 // ---- çatışma, polis, sokak

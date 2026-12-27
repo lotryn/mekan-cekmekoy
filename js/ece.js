@@ -1,18 +1,18 @@
 // İlayda (27): Kara Kedi Bar'ın gece müdavimi. Arkadaş olunur, laflanır, motorla gezdirilir.
 import * as THREE from 'three';
-import {g,P,SV,saveGame,wrap,rideCar,mount,insideVen} from './game.js';import {city,groundY} from './city.js';import {Actor,damp} from './chars.js';import {seatPose,unseat} from './tasit.js';import {play,Loop} from './audio.js';import {net} from './net.js';import {POZ,yerlestir,bosKoltuk} from './otur.js';import {evSoz,evBen,evIla} from './ev.js';
+import {g,P,SV,saveGame,wrap,rideCar,mount,insideVen} from './game.js';import {city,groundY} from './city.js';import {Actor,damp} from './chars.js';import {seatPose,unseat} from './tasit.js';import {play,Loop} from './audio.js';import {net} from './net.js';import {POZ,yerlestir,bosKoltuk} from './otur.js';import {evSoz,evBen,evIla} from './ev.js';import {kayip} from './hikaye.js';
 export const EC={m:0,a:null,x:0,z:0,yaw:0,km:0,son:0,sahip:null,dek:null,lp:null};
 const R=Math.random,sec=L=>L[Math.floor(R()*L.length)];
-export const eceVar=()=>g.gfx.time!=='gunduz';
+export const eceVar=()=>g.gfx.time!=='gunduz'&&!kayip();
 const kim=()=>{if(EC.m)return{id:net.me,m:EC.m,x:P.x,z:P.z,yaw:P.yaw,c:rideCar(),ic:P.inCar};for(const r of g.rem.values())if(r.ec)return{id:r.id,m:r.ec,x:r.rx,z:r.rz,yaw:r.ryaw,c:r.inCar?(r.ride?null:r.car):null,ic:r.inCar};return null};
 const kur=()=>{EC.a=new Actor('gotik');g.gfx.scene.add(EC.a.group)};
 export function stepEce(dt){const V=city.ven.bar;if(!V)return;const cx=g.gfx.cam.position,s0=V.W(V.bar[0],V.bar[1]),dB=Math.hypot(cx.x-V.x,cx.z-V.z);
   // bar içi: barmen, müşteri, müzik
   if(dB<45){if(!EC.lp)EC.lp=new Loop('club','sfx',0);}
   if(EC.lp){const ic=Math.hypot(P.x-V.x,P.z-V.z)<7.5;EC.lp.set(dB<45?(ic?g.ui.open==='soh'?.13:.30:.20*6/(6+dB)):0,.86,ic?5200:420)}
-  const o=kim(),d0=o?Math.hypot(o.x-cx.x,o.z-cx.z):dB;if(!o&&(!eceVar()||dB>60)){if(EC.a)EC.a.group.visible=false;EC.nerede=null;return}if(!EC.a)kur();const a=EC.a;a.group.visible=d0<150;a.setLod(d0<14?0:d0<40?1:2);
-  if(!o){if(EC.nerede!=='bar'){EC.nerede='bar';unseat(a);a.group.rotation.set(0,0,0)}EC.x=s0.x;EC.z=s0.z;const d=Math.hypot(P.x-s0.x,P.z-s0.z),y=V.a+Math.PI/2;const b=wrap(Math.atan2(P.x-s0.x,P.z-s0.z)-y),don=d<3.4?Math.max(-1.25,Math.min(1.25,b)):0;EC.don=damp(EC.don||0,don,4,dt);a.group.position.set(s0.x,.30,s0.z);a.group.rotation.y=y+EC.don*.75;a.update(dt,{sit:1,look:EC.don*.25,anlat:EC.kon?1:0});return}
-  if(o.ic&&o.c&&(o.m===2)){EC.nerede='arac';EC.x=o.x;EC.z=o.z;const benim=o.id===net.me;if(o.c.t===1){mount(a,o.c,1,dt,Math.sin(g.time*.5)*.4)}else seatPose(a,o.c,1,dt,{yaw:o.c.yaw});a.group.visible=d0<150;if(benim)gez(dt,o.c);return}
+  const o=kim(),d0=o?Math.hypot(o.x-cx.x,o.z-cx.z):dB;if(!o&&(!eceVar()||dB>60)){if(EC.a)EC.a.group.visible=false;EC.nerede=null;return}if(!EC.a)kur();const a=EC.a;if(EC.gizle){a.group.visible=false;return}a.group.visible=d0<150;a.setLod(d0<14?0:d0<40?1:2);
+  if(!o){if(EC.nerede!=='bar'){EC.nerede='bar';unseat(a);a.group.rotation.set(0,0,0)}EC.x=s0.x;EC.z=s0.z;const d=Math.hypot(P.x-s0.x,P.z-s0.z),y=V.a+Math.PI/2;const b=wrap(Math.atan2(P.x-s0.x,P.z-s0.z)-y),don=d<3.4&&!EC.duz?Math.max(-1.25,Math.min(1.25,b)):0;EC.don=damp(EC.don||0,don,4,dt);a.group.position.set(s0.x,.30,s0.z);a.group.rotation.y=y+EC.don*.75;a.update(dt,{sit:1,look:EC.don*.25,anlat:EC.kon?1:0});return}
+  if(o.ic&&o.c&&(o.m===2)){EC.nerede='arac';EC.x=o.x;EC.z=o.z;const benim=o.id===net.me;if(o.c.t===1){mount(a,o.c,1,dt,Math.sin(g.time*.5)*.4)}else seatPose(a,o.c,1,dt,{yaw:o.c.yaw});{const D=P.ride===o.id&&P.seat===1&&P.inCar||[...g.rem.values()].some(r=>r.inCar&&r.ride===o.id&&(o.c.t||r.seat===1));a.group.visible=d0<150&&!D}if(benim)gez(dt,o.c);return}
   if(EC.nerede!=='yaya'){EC.nerede='yaya';unseat(a);a.group.rotation.set(0,a.group.rotation.y,0);if(Math.hypot(EC.x-o.x,EC.z-o.z)>9||o.m===1&&EC.ilk){const y=o.yaw+2.2;EC.x=o.x+Math.sin(y)*1.6;EC.z=o.z+Math.cos(y)*1.6;const q={x:EC.x,z:EC.z};city.solid.push(q,.3,.3,1.5);EC.x=q.x;EC.z=q.z}}
   if(o.id===net.me&&o.m===1){if(P.ot&&P.ot.p===0&&!EC.sb&&!g.ui.kamera){const k=bosKoltuk(P.x,P.z,3.6);if(k)EC.sb={x:k.x,z:k.z,y:k.y||0,yaw:k.yaw,p:0,oto:1}}else if(EC.sb&&EC.sb.oto&&!P.ot)EC.sb=null}
   const sb=o.id===net.me?EC.sb:g.rem.get(o.id)?.ecs;if(sb){EC.x=sb.x;EC.z=sb.z;EC.yaw=sb.yaw;EC.sbv=1;const kb=o.id===net.me&&P.ot&&P.ot.p===0?wrap(Math.atan2(P.x-sb.x,P.z-sb.z)-sb.yaw):0;a.update(dt,{...POZ(sb),anlat:EC.kon&&sb.p===0?1:0,look:sb.p?0:Math.max(-.7,Math.min(.7,kb))*.8});yerlestir(a,sb,insideVen(sb.x,sb.z)?0:groundY(sb.x,sb.z),g.time);return}if(EC.sbv){EC.sbv=0;a.group.rotation.set(0,EC.yaw,0)}
@@ -21,7 +21,8 @@ export function stepEce(dt){const V=city.ven.bar;if(!V)return;const cx=g.gfx.cam
 const YOL=['İlayda: Rüzgâr var ya... işte bu!','İlayda: Biraz daha bas, korkmam.','İlayda: Şu köşeden dönünce ev yemekçisi vardı, kapandı.','İlayda: Kaskımın içinde şarkı söylüyorum, duyuyor musun?','İlayda: Bu sokağın ışıkları hep bozuk.','İlayda: Bir gün Şile\'ye kadar gidelim, sabaha dönelim.'];
 function gez(dt,c){const h=Math.abs(c.v);EC.km+=h*dt;if(h>3&&g.time-EC.son>17){EC.son=g.time;g.ui.note(sec(YOL))}if(EC.km>1000&&!EC.odul){EC.odul=1;sevgi('gezi',1,1)}}
 // binince arkaya geçer
-export function eceBin(c){if(!EC.m||!c)return;if(P.ride){return}if([...g.rem.values()].some(r=>r.inCar&&r.ride===net.me&&(c.t||r.seat===1))){g.ui.note('İlayda: Yer dolu, sen git ben beklerim');EC.m=0;return}EC.m=2;EC.son=g.time-10;g.ui.note(c.t?'İlayda arkana bindi':'İlayda yanına oturdu')}
+export function eceBin(c){if(!EC.m||!c)return;if(P.ride){return}if([...g.rem.values()].some(r=>r.inCar&&r.ride===net.me&&(c.t||r.seat===1))){if(kacis()){EC.m=2;EC.son=g.time;g.ui.note('İlayda arkaya geçti');return}g.ui.note('İlayda: Yer dolu, sen git ben beklerim');EC.m=0;return}EC.m=2;EC.son=g.time-10;g.ui.note(c.t?'İlayda arkana bindi':'İlayda yanına oturdu')}
+const kacis=()=>g.M&&g.M.ty===0&&g.M.def.id==='kacirma';
 export function eceIn(){if(EC.m===2)EC.m=1}
 export const eceKoltuk=id=>{const o=kim();return!!o&&o.m===2&&o.id===id};
 export const eceYakin=()=>{if(EC.m===2||(!EC.m&&(!eceVar()||kim())))return false;return !!EC.a&&Math.hypot(EC.x-P.x,EC.z-P.z)<2.2};

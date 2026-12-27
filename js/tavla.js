@@ -60,7 +60,7 @@ export function tavKur(){for(const k in YER){const Y=YER[k],V=Y.ev?EV[Y.ev]:city
   // gardırop
   {const V=city.ven.us,q=V.W(-5.0,-1.55),L=[],a='#6a4526',b='#835a34';L.push(box(1.5,2.05,.04,0,1.03,-.26,a),box(.04,2.05,.55,-.73,1.03,0,a),box(.04,2.05,.55,.73,1.03,0,a),box(1.5,.05,.55,0,2.05,0,a),box(1.5,.12,.55,0,.06,0,a),box(1.42,.03,.50,0,1.72,0,b));L.push(box(1.42,.025,.025,0,1.60,0,'#b9bcc0'));['#7d1218','#14306e','#6f7479','#111214','#2c5135','#c98a1b','#e9e7e0'].forEach((c,i)=>{const x=-.56+i*.185;L.push(box(.055,.62,.40,x,1.22,0,c),box(.05,.10,.30,x,1.56,0,c))});for(let i=0;i<3;i++)L.push(box(.11,.07,.26,-.45+i*.32,.17,.03,['#e8e8e8','#22252a','#7a1f1c'][i]),box(.11,.07,.26,-.32+i*.32,.17,.03,['#e8e8e8','#22252a','#7a1f1c'][i]));L.push(box(.30,.12,.26,-.4,1.80,0,'#15171a'),box(.26,.10,.24,.2,1.79,0,'#4a443b'));const m=new THREE.Mesh(mergeGeometries(L),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7}));m.castShadow=m.receiveShadow=true;m.position.set(q.x,0,q.z);m.rotation.y=V.a+Math.PI/2;g.gfx.scene.add(m);city.solid.box(q.x,q.z,1.55,.6,V.a+Math.PI/2,0,2.1,6)}}
 export const dolapYakin=()=>{const V=city.ven.us;if(!V)return false;const q=V.W(-4.1,-1.55);return Math.hypot(q.x-P.x,q.z-P.z)<1.35};
-const acikMi=k=>YER[k].ev?EC.m===1&&insideVen(P.x,P.z)===EV[YER[k].ev]:k==='us'||(g.prog>0&&!(g.M&&g.M.def.ven==='kahve'));
+const acikMi=k=>YER[k].ev?EC.m===1&&insideVen(P.x,P.z)===EV[YER[k].ev]:k==='us'||(g.prog>2&&!(g.M&&g.M.def.ven==='kahve'));
 export const kahveBizim=()=>acikMi('kahve');
 export function tavYakin(){for(const k in YER){const Y=YER[k];if(Y.G&&acikMi(k)&&Math.hypot(Y.x-P.x,Y.z-P.z)<1.75)return k}return null}
 export const tavAd=k=>YER[k].ad;
