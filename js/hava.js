@@ -9,7 +9,7 @@ function kur(){const n=5200,p=new Float32Array(n*6),e=new Float32Array(n*2);for(
 export function stepHava(dt){if(g.host){if(S.gun)HV.s=(HV.s+dt/120)%24;HV.t-=dt;if(HV.t<=0){HV.hd=HV.hd?0:(R()<.45?.55+R()*.45:0);HV.t=HV.hd?110+R()*130:200+R()*260}HV.y+=(HV.hd-HV.y)*(1-Math.exp(-dt/9))}else{HV.y+=((HV.ty||0)-HV.y)*(1-Math.exp(-dt/3));let d=(HV.ts??HV.s)-HV.s;if(d>12)d-=24;if(d<-12)d+=24;if(Math.abs(d)>.4)HV.s=HV.ts;else HV.s=(HV.s+d*Math.min(1,dt)+24)%24}
   if(HV.y<.004&&!HV.hd)HV.y=0;const hd=HV.y;HV.w=hd>HV.w?Math.min(hd,HV.w+dt/18):Math.max(hd,HV.w-dt/110);
   g.gfx.gun(HV.s,HV.y,HV.w,dt);if(HV.y>.01&&!mesh)kur();const iv=!!insideVen(P.x,P.z)&&!P.inCar;if(mesh){mesh.visible=HV.y>.01&&!iv;U.t.value=(U.t.value+dt)%600;U.c.value.copy(g.gfx.cam.position);U.k.value=HV.y;U.ic.value=P.inCar&&P.vfp&&rideCar()?.t===0?1:0;const l=.16+.62*(1-g.gfx.gece);U.col.value.setRGB(l*.92,l*.97,l)}
-  if(HV.y>.01&&!lp)lp=new Loop('yagmur','amb',0);if(lp)lp.set(HV.y*(iv?.28:P.inCar&&P.vfp?.55:.85),1,iv?700:P.inCar&&P.vfp?2400:18000);
+  if(HV.y>.01&&!lp)lp=new Loop('yagmur','amb',0);if(lp)lp.set(HV.y*(iv?.10:P.inCar&&P.vfp?.18:.30),1,iv?700:P.inCar&&P.vfp?2400:18000);
   sm-=dt;if(HV.y>.72&&sm<=0){sm=16+R()*34;if(R()<.7){g.gfx.simsek=1;play('gok',{g:.9,r:.8+R()*.4,d:.5+R()*2.2})}}}
 export const havaPak=()=>[Math.round(HV.s*100),Math.round(HV.y*100)];
 export const havaOku=a=>{if(Array.isArray(a)&&isFinite(+a[0])){HV.ts=+a[0]/100;HV.ty=Math.max(0,Math.min(1,+a[1]/100||0))}};
