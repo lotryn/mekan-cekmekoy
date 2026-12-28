@@ -5,7 +5,11 @@ export class Nav{
   constructor(){this.n=0;this.q=[]}
   build(cx,cz,R=70){const n=this.n=Math.ceil(2*R/C);this.x0=cx-R;this.z0=cz-R;this.cx=cx;this.cz=cz;this.R=R;const b=this.b=new Uint8Array(n*n);
     const seen=new Set();for(let x=cx-R;x<cx+R;x+=10)for(let z=cz-R;z<cz+R;z+=10)city.solid.near(x,z,10,s=>{if(seen.has(s))return;seen.add(s);if(s.y0>1.4||s.y1<.45||s.door)return;const L=Math.hypot(s.x1-s.x0,s.z1-s.z0),k=Math.ceil(L/.22)+1,r=.33;for(let i=0;i<=k;i++){const px=s.x0+(s.x1-s.x0)*i/k,pz=s.z0+(s.z1-s.z0)*i/k;for(let gx=Math.floor((px-r-this.x0)/C);gx<=(px+r-this.x0)/C;gx++)for(let gz=Math.floor((pz-r-this.z0)/C);gz<=(pz+r-this.z0)/C;gz++){if(gx<0||gz<0||gx>=n||gz>=n)continue;const dx=this.x0+(gx+.5)*C-px,dz=this.z0+(gz+.5)*C-pz;if(dx*dx+dz*dz<r*r)b[gz*n+gx]=1}}});
-    this.g=new Float32Array(n*n);this.f=new Int32Array(n*n);this.st=new Uint32Array(n*n);this.ep=0}
+    this.bolge();this.g=new Float32Array(n*n);this.f=new Int32Array(n*n);this.st=new Uint32Array(n*n);this.ep=0}
+  // sokaktan yürüyerek varılabilen yerler: kapalı bina içleri ve avlular dışarıda kalır
+  bolge(){const n=this.n,b=this.b,N=n*n,id=new Uint16Array(N),q=new Int32Array(N);let c=0,en=0,ei=0;for(let s=0;s<N;s++){if(b[s]||id[s])continue;c++;let h=0,t=0;q[t++]=s;id[s]=c;while(h<t){const i=q[h++],x=i%n;let j;if(x+1<n&&!b[j=i+1]&&!id[j]){id[j]=c;q[t++]=j}if(x>0&&!b[j=i-1]&&!id[j]){id[j]=c;q[t++]=j}if((j=i+n)<N&&!b[j]&&!id[j]){id[j]=c;q[t++]=j}if((j=i-n)>=0&&!b[j]&&!id[j]){id[j]=c;q[t++]=j}}if(t>en){en=t;ei=c}}this.an=id;this.ei=ei}
+  acik(x,z){return this.in(x,z)&&this.an[this.id(x,z)]===this.ei}
+  snapA(x,z){if(this.acik(x,z))return[x,z];for(let r=1;r<60;r++)for(let a=0;a<r*7;a++){const t=a/(r*7)*6.283,px=x+Math.cos(t)*r*C,pz=z+Math.sin(t)*r*C;if(this.acik(px,pz))return[px,pz]}return null}
   in(x,z){return this.n&&Math.abs(x-this.cx)<this.R-1&&Math.abs(z-this.cz)<this.R-1}
   id(x,z){return Math.floor((z-this.z0)/C)*this.n+Math.floor((x-this.x0)/C)}
   free(x,z){return this.in(x,z)&&!this.b[this.id(x,z)]}
