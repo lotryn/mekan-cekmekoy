@@ -19,4 +19,4 @@ export function takEv(r,t,a,b){if(a!==net.me)return;
   if(t==='takr'){if(bek&&bek.n===b){bek=null;g.ui.note('Araba şu an alınamıyor')}return}
   if(t==='takv'){const o=ac(b);if(!o||!bek||bek.n!==o.n||bek.id!==r.id)return;const am=bek.am;bek=null;if(P.inCar)return;birak();r.gec=g.time+1.2;const c=koy(o);if(am){if(D(c)<6&&!P.dead)enterCar();if(c.shp)g.ui.note(sahibi(c)+' adlı arkadaşının arabası sende')}else callCar();return}
   if(t==='iade'){const o=ac(b);if(!o||o.sh!==net.me||P.car||bendeki())return;koy(o);g.ui.note(r.name+' arabanı bıraktı')}}
-export function stepTak(){if(bek&&g.time-bek.t>2.5){bek=null;g.ui.note('Araba şu an alınamıyor')}}
+export function stepTak(){g.ui.garajBek&&g.ui.garajBek();if(bek&&g.time-bek.t>2.5){bek=null;g.ui.note('Araba şu an alınamıyor')}}
