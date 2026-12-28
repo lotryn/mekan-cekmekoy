@@ -165,6 +165,7 @@ export class Actor{
       if(s.type){const j=Math.sin(this.t*(sd==='L'?9:11))*.012;T.set(sg*.12*k,P.chest.y+.02+j,P.chest.z+.42*k);fx.set(-sg*.25,-.1,1);pl.set(0,-1,-.1)}
       if(s.phone&&sd==='R'){T.set(-.06*k,P.head.y+.06*k,P.head.z+.09*k);fx.set(.25,1,.2);pl.set(.9,-.2,-.35);curl=1.0}
       if(s.dans){const j=this.t*4.4+(sg>0?0:Math.PI);T.set(sg*(.30+.07*Math.sin(j*.5))*k,P.chest.y+(.02+.13*Math.sin(j))*k,P.chest.z+(.26+.05*Math.cos(j))*k);fx.set(-sg*.35,.7,.6);pl.set(-sg*.6,.1,.7);curl=.7}
+      if(s.sar!=null){const u=s.sar,w=s.sarK?1:0;T.lerp(ti.set(sg*(.20-.09*u)*k,P.chest.y+(w?.17+.02*sg:-.10+.05*sg)*k,P.chest.z+(.30+.10*u)*k),Math.min(1,.5+u));fx.lerp(tj.set(-sg*.9,w?.25:.1,.5),Math.min(1,.5+u));pl.lerp(tk.set(-sg*.2,w?-.3:.1,-1),Math.min(1,.5+u));curl=.35}
       if(s.sig!=null&&sg<0){const u=s.sig;T.set(-.21*k,P.chest.y-.10*k,P.chest.z+.27*k);fx.set(.35,.45,.8);pl.set(.75,-.2,-.5);curl=.55;T.lerp(tj.set(-.085*k,P.head.y-.045*k,P.head.z+.155*k),u);fx.lerp(tk.set(.75,.62,-.12),u);pl.lerp(tk.set(.25,-.1,-1),u)}
       if(s.cay!=null&&sg>0){const u=s.cay;T.set(.21*k,P.chest.y-.09*k,P.chest.z+.29*k);fx.set(-.30,.12,.95);pl.set(-.95,.05,-.3);curl=.95;T.lerp(tj.set(.06*k,P.head.y-.065*k,P.head.z+.175*k),u);fx.lerp(tk.set(-.55,.35,.55),u);pl.lerp(tk.set(-.75,.0,-.65),u)}
       if(s.selfi&&sg>0){T.set(.37*k,P.head.y-.10*k,P.head.z+.40*k);fx.set(-.2,.6,.8);pl.set(-.3,.2,1);curl=.75}

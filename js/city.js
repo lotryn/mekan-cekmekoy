@@ -31,6 +31,7 @@ export class Solid{
     if(hl>1e-5){const st=++this.st;let i=Math.floor(ox/C),j=Math.floor(oz/C);const si=dx>0?1:-1,sj=dz>0?1:-1;let tx=dx?((i+(dx>0?1:0))*C-ox)/dx:1e9,tz=dz?((j+(dz>0?1:0))*C-oz)/dz:1e9;const ddx=dx?C/Math.abs(dx):1e9,ddz=dz?C/Math.abs(dz):1e9;let t=0;
       while(t<=best){const a=this.g.get(this.key(i,j));if(a)for(const id of a){if(this.mark[id]===st)continue;this.mark[id]=st;const s=this.s[id];if(!s.on)continue;const ex=s.x1-s.x0,ez=s.z1-s.z0,den=dx*ez-dz*ex;if(Math.abs(den)<1e-9)continue;const wx=s.x0-ox,wz=s.z0-oz;const tt=(wx*ez-wz*ex)/den;if(tt<1e-3||tt>=best)continue;const u=(wx*dz-wz*dx)/den;if(u<0||u>1)continue;const y=oy+dy*tt;if(y<s.y0||y>s.y1){continue}best=tt;bs=s}
         if(tx<tz){t=tx;tx+=ddx;i+=si}else{t=tz;tz+=ddz;j+=sj}}}
+    {const k=this.kt;if(k&&Math.abs(dy)>1e-4){/* mekânın üst kat döşemesi */const t=(k.y-oy)/dy;if(t>.01&&t<best){const X=ox+dx*t-k.x,Z=oz+dz*t-k.z;if(Math.abs(X*k.c-Z*k.s)<k.w&&Math.abs(X*k.s+Z*k.c)<k.d){best=t;bs='floor'}}}}
     if(out){out.t=best;out.s=bs;if(bs&&bs!=='floor'){const ex=bs.x1-bs.x0,ez=bs.z1-bs.z0,l=Math.hypot(ex,ez);let nx=-ez/l,nz=ex/l;if(nx*dx+nz*dz>0){nx=-nx;nz=-nz}out.nx=nx;out.ny=0;out.nz=nz}else{out.nx=0;out.ny=1;out.nz=0}}
     return best}
   los(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,l=Math.hypot(dx,dy,dz);if(l<.01)return true;return this.ray(ax,ay,az,dx/l,dy/l,dz/l,l-.05,null)>=l-.06}

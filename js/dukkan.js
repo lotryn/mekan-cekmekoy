@@ -25,7 +25,7 @@ export function cephe(v,solid){const K=CEP[v.id];if(!K)return null;neonMat();con
   {const s=new THREE.Shape();s.moveTo(-bw/2,y0);s.lineTo(bw/2,y0);s.lineTo(bw/2,y1-.15);s.quadraticCurveTo(bw/2,y1,bw/2-.15,y1);s.lineTo(-bw/2+r,y1);s.absarc(-bw/2+r,y1-r,r,Math.PI/2,Math.PI,false);s.lineTo(-bw/2,y0);L.push(paint(new THREE.ExtrudeGeometry(s,{depth:.24,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:1,curveSegments:14}).translate(0,0,z-.12),K.b))}
   // çatı kenarı ve çatı takımı
   for(const s of[-1,1])L.push(box(.2,.42,d,s*(w/2-.08),h+.36,0,K.b));L.push(box(w,.42,.2,0,h+.36,-d/2+.08,K.b));L.push(rod(.42,.55,-w*.22,h+.52,1.6,'y','#aeb4b8',18),rod(.30,.34,-w*.22,h+.95,1.6,'y','#c3c8cb',18),rod(.36,.06,-w*.22,h+1.14,1.6,'y','#9aa0a4',18));for(const x of[.12,.30]){L.push(box(1.1,.75,.8,w*x,h+.66,-1.2,'#c9ccca'),rod(.28,.03,w*x-.18,h+.68,-.79,'z','#3a3e41',16),box(.9,.10,.7,w*x,h+.27,-1.2,'#6e7376'))}
-  L.push(tente(w-.1,0,h-.02,z+.12,1.35,.72,K.t));for(const s of[-1,1])L.push(rod(.014,1.4,s*(w/2-.3),h-.78,z+.72,'z','#8b9094',6));
+  const ust=v.id==='us'?L.splice(0):null;L.push(tente(w-.1,0,h-.02,z+.12,1.35,.72,K.t));for(const s of[-1,1])L.push(rod(.014,1.4,s*(w/2-.3),h-.78,z+.72,'z','#8b9094',6));
   // veranda
   const D=2.30,dw=w+.5;L.push(box(dw,.05,D,0,.0,d/2+D/2,K.z),box(dw,.10,.09,0,.02,d/2+D,K.r));for(const s of[-1,1])L.push(box(.09,.10,D,s*dw/2,.02,d/2+D/2,K.r));
   // direkler ve ışık ipi
@@ -36,5 +36,6 @@ export function cephe(v,solid){const K=CEP[v.id];if(!K)return null;neonMat();con
     const S=[];for(let i=-4;i<=4;i++){if(Math.abs(i)<1)continue;S.push(new THREE.BoxGeometry(.05,2.1,.03).translate(i*w/9.4,1.45,d/2+.14))}const m=new THREE.Mesh(mergeGeometries(S),new THREE.MeshBasicMaterial({color:'#ff3f97'}));G.add(m);M.serit=m.material}
   const L2=L.map(q=>{const g=q.index?q.toNonIndexed():q;for(const k in g.attributes)if(!['position','normal','color'].includes(k))g.deleteAttribute(k);return g});const m=new THREE.Mesh(mergeGeometries(L2),W0);m.castShadow=m.receiveShadow=true;G.add(m);
   G.add(new THREE.Mesh(mergeGeometries(B),bulb));const nw=Math.min(w*.80,8.6),n=new THREE.Mesh(neonDuz(K.n,nw),neon);n.position.set(.35,h+1.10,z+.155);n.renderOrder=3;G.add(n);
+  if(ust){/* üst kat çıkılınca bu takım yukarı taşınır */const U=v.ust=new THREE.Group(),m2=new THREE.Mesh(mergeGeometries(ust.map(q=>{const g=q.index?q.toNonIndexed():q;for(const k in g.attributes)if(!['position','normal','color'].includes(k))g.deleteAttribute(k);return g})),W0);m2.castShadow=m2.receiveShadow=true;U.add(m2,n);G.add(U)}
   if(K.m){const e=v.doors[0][0],a=new THREE.Mesh(neonDuz(6,.95),neon);a.position.set(e-1.0,1.9,d/2+.158);a.renderOrder=3;if(v.id!=='us')G.add(a)}
   return G}

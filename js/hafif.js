@@ -36,6 +36,7 @@ r.indirectSpecular+=rad*(m.specularColorBlended*m.dfg.x+m.dfg.y);r.indirectDiffu
 `+n2.slice(i)}else console.warn('hafif isik');}
   // dokular: yarı boy; haritalar ve tabelalar olduğu gibi
   const L=THREE.TextureLoader.prototype,yk=L.load;L.load=function(u,ok,pr,er){const m=(HAF?/(^|\/)(c|w|lm)_[^/]*$/:/(^|\/)w_[^/]*$/).test(u);return yk.call(this,u,t=>{if(m){const i=t.image,b=Math.max(i.width,i.height),mx=ORT?Math.min(b,1024):/\/w_/.test(u)?(b>1100?b/2.7:b/2):b/2;if(b>300&&mx<b){const f=mx/b,c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*f));c.height=Math.max(1,Math.round(i.height*f));c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true}}ok&&ok(t)},pr,er)}}
+export const KAM={x:1e6,z:1e6}; // yakındaki arabayı ayrıntılı çizmek için
 // gölgelendirici sadeleştirme: ayrıntı dalları derlemeden önce atılır
 export const sade=s=>{if(SADE)s.fragmentShader=s.fragmentShader.replace(/uniform float ([^;]*?),uDet;/g,'uniform float $1;const float uDet=0.;').replace(/uniform float uDet;/g,'const float uDet=0.;')};
 // ---- gölge yerine ayak altı koyuluğu

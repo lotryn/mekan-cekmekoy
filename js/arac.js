@@ -1,5 +1,5 @@
 // Arabalar: model, boya, cam, iç mekân, göstergeler, modifiye parçaları
-import {HAF,ORT,sade} from './hafif.js';import * as THREE from 'three';
+import {HAF,ORT,sade,KAM} from './hafif.js';import * as THREE from 'three';
 import {skyHook,G as GG} from './mats.js';import {cakarTak} from './cakar.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c),PI=Math.PI;
 export const CK=['yigit','poyraz','zipkin','emektar','pera','kara','ates','sultan','boran'];
@@ -135,7 +135,7 @@ export class Car{
     if(m.no&&I.nok){const[a,b,y,z]=I.nok;for(const s of[1,-1]){const q=new THREE.Mesh(NOG||(NOG=new THREE.PlaneGeometry(.40,.30)),kapM(m.no));q.position.set(s*((a+b)/2+.006),y,z);q.rotation.set(0,s*PI/2,0);q.rotateX(-Math.atan2(a-b,.24));this.b.add(q);this.yz.push(q)}}}
   farM(on=this.lon){const B=base(),f=this.o.fr;if(!f)return on?B.farY:B.far;const k='far'+f+(on?1:0);return B[k]||(B[k]=Object.assign((on?B.farY:B.far).clone(),{color:C(FRN[f]),emissive:C(FRN[f])}))}
   glass(ins){this.ins=ins;if(this.yz)for(const q of this.yz)q.visible=!ins&&this.l===0;if(this.ck)this.ck.on2.visible=!ins;const f=this.o.f;for(const n in this.cam)this.cam[n].material=glass(n==='cam_on'?Math.min(f,1):f,ins)}
-  lod(l){if(HAF&&!this.ins)l=1;if(this.l===l)return;this.l=l;const hi=l===0;if(!hi&&!this.uz){this.uz=[new THREE.Mesh(this.d.G.uzak,null),new THREE.Mesh(this.d.G.uzakm,base().mek)];for(const q of this.uz){q.castShadow=q.receiveShadow=true;this.b.add(q)}}if(this.uz){this.uz[0].material=this.boya.material;this.uz[0].visible=this.uz[1].visible=!hi}for(const n of['boya','mek','ic','ayn','vit','dg','gos','rd','sal'])this[n].visible=hi;if(this.ek)this.ek.visible=hi;if(this.par)this.par.visible=hi;if(this.yz)for(const q of this.yz)q.visible=hi;if(!hi)this.glass(false)}
+  lod(l){if(HAF&&!this.ins&&l===0){const e=this.b.matrixWorld.elements;if(Math.hypot(e[12]-KAM.x,e[14]-KAM.z)>(this.l===0?21:19))l=1}if(this.l===l)return;this.l=l;const hi=l===0;if(!hi&&!this.uz){this.uz=[new THREE.Mesh(this.d.G.uzak,null),new THREE.Mesh(this.d.G.uzakm,base().mek)];for(const q of this.uz){q.castShadow=q.receiveShadow=true;this.b.add(q)}}if(this.uz){this.uz[0].material=this.boya.material;this.uz[0].visible=this.uz[1].visible=!hi}for(const n of['boya','mek','ic','ayn','vit','dg','gos','rd','sal'])this[n].visible=hi;if(this.ek)this.ek.visible=hi;if(this.par)this.par.visible=hi;if(this.yz)for(const q of this.yz)q.visible=hi;if(!hi)this.glass(false)}
   cakar(on){if(this.ck)this.ck.ac(on?1:0)}
   window(n,open){this.cam[n].visible=!open}
   birak(){this.root.traverse(o=>{const g=o.geometry;if(g&&g.type!=='BufferGeometry')g.dispose()});for(const o of[this.gos&&this.gos.children[0],this.rd])if(o&&o.material)o.material.dispose()}
