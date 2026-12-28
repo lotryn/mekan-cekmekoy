@@ -4,7 +4,7 @@ import {city,nearRoad,groundY} from './city.js';
 import {GUNS} from './guns.js';
 import {g,P,SV,saveGame,spawn,rmNpc,navAt,payOne,allP,ev,mesh,insideVen,hire,MAH} from './game.js';
 import {net} from './net.js';
-import {play} from './audio.js';import {US} from './tamir.js';import {gorevSes} from './ses.js';import {DG,KAMP} from './dogu.js';import {sahneBasla,sahneBitti,sahneKes,hikBas,TRF,affetti,cengoVarsay,islik,bolumKart} from './hikaye.js';import {EC} from './ece.js';import {EV} from './ev.js';import {T,chase,foesInCars,courier,clearTraffic,bozuk} from './trafik.js';
+import {play} from './audio.js';import {US} from './tamir.js';import {gorevSes} from './ses.js';import {DG,KAMP} from './dogu.js';import {sahneBasla,sahneBitti,sahneKes,hikBas,TRF,affetti,cengoVarsay,islik,bolumKart} from './hikaye.js';import {EC} from './ece.js';import {EV} from './ev.js';import {T,chase,foesInCars,courier,clearTraffic,bozuk,parkDus} from './trafik.js';
 const R=Math.random,ven=i=>city.ven[i],W=(i,x,z)=>{const p=ven(i).W(x,z);return{x:p.x,z:p.z}};
 const front=(i,d,s=0)=>W(i,s,ven(i).d/2+d);
 const road=(x,z,o=0)=>{const q=nearRoad(x,z,0);if(!q.r)return{x,z,a:0};return{x:q.x+q.dz*o,z:q.z-q.dx*o,a:Math.atan2(q.dx,q.dz),nm:q.r.nm,dx:q.dx,dz:q.dz}};
@@ -73,8 +73,8 @@ export const SIDE=[
 export const kirik=()=>{for(const c of T.cars.values())if(c.ro===3&&c.pt)return c;return null};
 const TP=[[760,40],[840,190,-2.4],[600,60,-2.4],[1010,300,-2.4],[520,250],[330,-150],[930,-90],[700,520],[430,470],[1010,560,.8]];
 export const TURF=[];export function initTurf(){TP.forEach(([x,z,o=3.2])=>{const q=road(x,z,o);TURF.push({x:q.x,z:q.z,n:(q.nm||'Mahalle').replace(/ (Sokağı|Sokak|Caddesi)$/,'')})})}
-const turfDef=(i,def)=>{const c=TURF[i],o=[...g.turf].filter(q=>q==='1').length;return{n:(def?'Savun: ':'Mahalle: ')+c.n,d:'',pay:def?900:1000+o*250,turf:i,def,st:()=>def?[{k:'go',p:()=>c,r:32,t:150,txt:c.n+' saldırı altında, yetiş!'},{k:'clear',txt:'Saldıranları püskürt',on:()=>{navAt(c.x,c.z,true);wave(c,5+Math.min(3,o>>1),['goon','suit'],['AK47','G34','P30L'],30)}}]:[
-  {k:'go',p:()=>c,r:34,txt:c.n+' köşesine git',on:()=>{navAt(c.x,c.z);around(c,5+Math.min(4,o>>1),o>3?['goon','suit','iri']:['goon','goon','goon','goon','iri'],o>4?['AK47','FPS230','M4']:['G34','COLT','AK47'],7)}},{k:'clear',txt:'Karaçam adamlarını indir'},{k:'hold',p:()=>c,r:9,sec:18,txt:'Köşeyi tut',on:()=>wave(c,4,['goon'],['G34','AK47'],32)},{k:'clear',txt:'Kalanları temizle'}]}};
+const turfDef=(i,def)=>{const c=TURF[i],o=[...g.turf].filter(q=>q==='1').length;return{n:(def?'Savun: ':'Mahalle: ')+c.n,d:'',pay:def?900:1000+o*250,turf:i,def,st:()=>def?[{k:'go',p:()=>c,r:32,t:150,txt:c.n+' saldırı altında, yetiş!'},{k:'clear',txt:'Saldıranları püskürt',on:()=>{navAt(c.x,c.z,true);parkDus(c);if(o>2)parkDus(c);wave(c,5+Math.min(3,o>>1),['goon','suit'],['AK47','G34','P30L'],30)}}]:[
+  {k:'go',p:()=>c,r:34,txt:c.n+' köşesine git',on:()=>{navAt(c.x,c.z);parkDus(c);around(c,5+Math.min(4,o>>1),o>3?['goon','suit','iri']:['goon','goon','goon','goon','iri'],o>4?['AK47','FPS230','M4']:['G34','COLT','AK47'],7)}},{k:'clear',txt:'Karaçam adamlarını indir'},{k:'hold',p:()=>c,r:9,sec:18,txt:'Köşeyi tut',on:()=>wave(c,4,['goon'],['G34','AK47'],32)},{k:'clear',txt:'Kalanları temizle'}]}};
 const defOf=(ty,i)=>ty===0?MIS[i]:ty===3?SIDE[i]:turfDef(i,ty===2);
 class Mission{constructor(ty,i,ep){this.ty=ty;this.i=i;this.ep=ep;this.def=defOf(ty,i);this.sts=this.def.st();this.s=-1;this.t=0;this.c=0;this.lo=0;this.nav=true;this.pr=[]}
   get cur(){return this.sts[this.s]}

@@ -9,7 +9,7 @@ export function pasHazir(D,sil){for(const id in YERI){const o=YERI[id],b=D.b[o.i
   const c=p.map(q=>o.L(q[0],q[1])[1]);o.arka=Math.max(0,-o.d/2-Math.min(...c));sil(D,(x,z,n)=>{const[i,j]=o.L(x,z);return Math.abs(i)<o.w/2+(n==='cars'?3:1)&&j>-1&&j<o.d/2+(n==='cars'?9:4.4)})}}
 const V=YERI.pas,M=YERI.mob,KAP=1.5;
 // ---------- kabuk: duvar, zemin, tavan, cam
-function kabuk(o,T){const B=new Buf(),F=kalem(B,o),w=o.w,d=o.d,h=o.uh,e=o.doors[0][0],SV_=[6,0,232,0],AH=[8,0,150,0],DZ=[0,0,230,0],DKK=[.10,.10,.11],s=(x,z,ww,dd,y1=h,y0=0)=>{const p=o.W(x,z);return city.solid.box(p.x,p.z,ww,dd,o.a,y0,y1,6)};
+export function kabuk(o,T){const B=new Buf(),F=kalem(B,o),w=o.w,d=o.d,h=o.uh,e=o.doors[0][0],SV_=[6,0,232,0],AH=[8,0,150,0],DZ=[0,0,230,0],DKK=[.10,.10,.11],s=(x,z,ww,dd,y1=h,y0=0)=>{const p=o.W(x,z);return city.solid.box(p.x,p.z,ww,dd,o.a,y0,y1,6)};
   F(0,-.08,0,w,.09,d,T.zem,T.zk);F(0,h-.30,0,w-.3,.06,d-.3,[1.02,1.0,.96],DZ);F(0,h-.24,0,w,.24,d,T.dis,SV_);
   for(const q of[-1,1]){F(q*(w/2-.1),0,0,.2,h-.02,d,T.dis,SV_);F(q*(w/2-.205),0,0,.02,h-.3,d-.4,T.du,DZ);F(q*(w/2-.22),0,0,.03,1.05,d-.4,T.lm,AH);F(q*(w/2-.23),1.05,0,.05,.05,d-.4,T.lk,AH);F(q*(w/2-.225),0,0,.05,.10,d-.4,T.lk,AH);s(q*(w/2-.1),0,.2,d)}
   F(0,0,-d/2+.1,w,h-.02,.2,T.dis,SV_);F(0,0,-d/2+.205,w-.4,h-.3,.02,T.ar,T.ak);s(0,-d/2+.1,w,.2);if(o.arka>.2){F(0,0,-d/2-o.arka/2,w,h-.15,o.arka,T.dis,SV_);s(0,-d/2-o.arka/2,w,o.arka)}

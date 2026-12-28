@@ -1,6 +1,6 @@
 // Araba radyosu: şarkıları oyuncu kendi bilgisayarından seçer, tarayıcısında saklanır; sayfaya yüklenmez.
 // Sürücünün çaldığı şarkı oda bağlantısından arkadaşa gider (muzyol.js), aynı yerden çalar, dışarıdan boğuk duyulur.
-import {g,P,rideCar} from './game.js';import {play,ctx,busOf} from './audio.js';import {radTex} from './arac.js';import * as MY from './muzyol.js';import {net} from './net.js';
+import {ytCal,ytSus,ytMi,ytId,YTD,YT_VAR} from './yt.js';import {g,P,rideCar} from './game.js';import {play,ctx,busOf} from './audio.js';import {radTex} from './arac.js';import * as MY from './muzyol.js';import {net} from './net.js';
 export const RD={k:'',t0:0},SARKI=[];let db=null;const mem=new Map(),buf=new Map(),bekle=new Set();
 const ac=()=>new Promise((r,j)=>{try{const q=indexedDB.open('mekan-muzik',1);q.onupgradeneeded=()=>{q.result.createObjectStore('ad',{keyPath:'k'});q.result.createObjectStore('veri')};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}catch(e){j(e)}});
 const tx=(s,m,f)=>new Promise((r,j)=>{try{const t=db.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>j(t.error)}catch(e){j(e)}});
@@ -33,17 +33,22 @@ export function radioNext(){if(!P.drv||!P.car||P.car.t)return false;if(!SARKI.le
 export const radPak=()=>{if(!RD.k)return null;const s=SARKI.find(s=>s.k===RD.k);return s?[s.k,RD.t0,s.ad.slice(0,30),Math.round(Date.now()/10)/100,sonra()]:null};
 // iki bilgisayarın saati farklı olabilir: şarkının başı kendi saatimize çevrilir
 export const radOku=(a,e)=>{if(!Array.isArray(a)||typeof a[0]!=='string'||!isFinite(+a[1]))return null;const k=a[0].slice(0,24);if(e&&e[0]===k&&e[3]===+a[1]){e[4]=String(a[4]||'').slice(0,24);return e}const n=+a[3];return[k,isFinite(n)?Date.now()/1000-(n-a[1]):+a[1],String(a[2]||'').slice(0,30),+a[1],String(a[4]||'').slice(0,24)]};
+// YouTube linki: listeye kimliğiyle girer, resmî oynatıcı çalar
+export function ytEkle(l){if(!YT_VAR())return'YouTube yalnız kendi sitende çalışır';const id=ytId(l);if(!id)return'Bu bir YouTube linki değil';const k='yt:'+id;if(SARKI.some(s=>s.k===k))return'Bu şarkı listende var';const s={k,ad:'YouTube şarkısı',sure:0,yt:id};SARKI.push(s);yaz(s);if(P.inCar&&P.drv&&P.car&&!P.car.t)sec(k);return''}
+const yaz=s=>{if(db)tx('ad','readwrite',o=>o.put(s)).catch(()=>{})};
+YTD.ad=(k,ad,sure)=>{const s=SARKI.find(s=>s.k===k);if(!s||s.ad===ad.slice(0,60)&&s.sure===sure)return;const yeni=s.ad==='YouTube şarkısı';s.ad=ad.slice(0,60);s.sure=sure;yaz(s);if(yeni&&RD.k===k)g.ui.note('♪ '+s.ad);g.ui.muzikYenile&&g.ui.muzikYenile()};
+const sirada=k=>{if(!(P.inCar&&P.drv&&RD.k===k)||!SARKI.length)return;const i=SARKI.findIndex(s=>s.k===k);sec(SARKI[(i+1)%SARKI.length].k)};YTD.bitti=sirada;YTD.hata=k=>{if(SARKI.length>1)setTimeout(()=>sirada(k),1500);else if(RD.k===k)RD.k=''};
 let yazi='',kay=0,sonU='';
 export function stepRadio(){hizala();const c=rideCar();let st=null,vol=0,f=20000;const ben=c&&c.t===0&&!c.wr;if(ben){st=P.ride?g.rem.get(P.ride)?.rd:radPak();vol=P.ln>.5?.75:1;f=P.vfp&&P.ln<.5?17000:6500}
   if(!st){let b=26;for(const r of g.rem.values()){const k=r.car;if(!k||!r.rd||k.t||k.wr||!k.rid)continue;const d=Math.hypot(k.x-P.x,k.z-P.z);if(d<b){b=d;st=r.rd;vol=.55*5/(5+d);f=900+2400/(1+d*.4)}}}
   if(ben){let t=st?st[2].toLocaleUpperCase('tr'):'KAPALI';if(t.length>13){kay+=.05;const q=t+'   ',i=Math.floor(kay)%q.length;t=(q+q).slice(i,i+13)}if(t!==yazi){yazi=t;radTex.set(t)}}
-  if(!ctx())return;if(!st){if(cal.s)dur();return}
+  if(st&&ytMi(st[0])){if(ctx()&&cal.s)dur();if(YT_VAR()){if(vol>.03)ytCal(st[0],st[1],vol*(f<3500?.75:1));else ytSus()}else if(P.ride&&sonU!==st[0]){sonU=st[0];g.ui.note('Arkadaşın YouTube\'dan çalıyor. Duymak için oyunu sitenden aç')}return}ytSus();if(!ctx())return;if(!st){if(cal.s)dur();return}
   const [k,t0,ad]=st,bende=q=>SARKI.some(s=>s.k===q)||!!MY.gelen(q);
   if(!bende(k)){let fr=null;for(const r of g.rem.values())if(r.rd===st)fr=r.id;if(P.ride&&sonU!==k){sonU=k;g.ui.note(MY.muzVar()?'♪ '+ad+' (arkadaşından geliyor)':'Arkadaşın "'+ad+'" çalıyor. Claude içinde şarkı gönderilemiyor, dosyayı sen de ekle')}if(cal.s&&cal.k!==k)dur();if(!fr||!MY.muzVar()){if(cal.s)dur();return}MY.iste(k,fr);yarim(k,t0);const y=kis.get(k);if(!y||y===1&&!cal.s)return;if(y!==1&&cal.yr!==y&&y.duration>pos(t0)+1.5){if(cal.s)dur();basla(k,t0,y)}if(!cal.s)return;const T=ctx().currentTime;cal.v.gain.setTargetAtTime(vol*.9,T,.08);cal.f.frequency.setTargetAtTime(f,T,.1);return}
-  if(!ben||P.ride){let fr=null;for(const r of g.rem.values())if(r.rd===st)fr=r.id;if(fr&&st[4]&&!bende(st[4]))MY.iste(st[4],fr)}
+  if(!ben||P.ride){let fr=null;for(const r of g.rem.values())if(r.rd===st)fr=r.id;if(fr&&st[4]&&!ytMi(st[4])&&!bende(st[4]))MY.iste(st[4],fr)}
   if(cal.yr&&cal.k===k){if(!buf.has(k)){yukle(k);const T=ctx().currentTime;cal.v&&cal.v.gain.setTargetAtTime(vol*.9,T,.08);return}dur();kis.delete(k);basla(k,t0);return}
   if(cal.k!==k||cal.t0!==t0){if(cal.s)dur();if(buf.has(k))basla(k,t0);else yukle(k);return}
   const T=ctx().currentTime;cal.v.gain.setTargetAtTime(vol*.9,T,.08);cal.f.frequency.setTargetAtTime(f,T,.1);
   if(ben&&P.drv&&RD.k===k&&SARKI.length>1&&Date.now()/1000-t0>cal.s.buffer.duration-.3){const i=SARKI.findIndex(s=>s.k===k);sec(SARKI[(i+1)%SARKI.length].k)}}
 export const calan=()=>cal.s?[cal.k,cal.yr?'yarim':'tam',Math.round(pos(cal.t0)*10)/10,Math.round(cal.v.gain.value*100)/100]:null;
-export const radioOff=()=>{if(cal.s)dur()};
+export const radioOff=()=>{ytSus();if(cal.s)dur()};

@@ -16,7 +16,7 @@ export const GUNS={
  M4:{name:'M4 Pompalı',tr:'12 kalibre, dibinde dur',cls:'rifle',price:8000,dmg:15,pel:9,rpm:190,mag:7,shell:1,spr:.045,kick:2.1,sight:.080,ads:.30,z:1.2,rng:32,snd:'sg'},
  AK47:{name:'AK-47',tr:'Ağır vuruş, sert teper',cls:'rifle',price:12000,dmg:36,rpm:600,mag:30,auto:1,spr:.017,kick:1.25,sight:.0968,ads:.30,z:1.35,rng:120,snd:'r2'},
  SG:{name:'Kısa Çifte',tr:'İki namlu, iki fişek, dibinde biter',cls:'rifle',price:6000,dmg:18,pel:11,rpm:170,mag:2,shell:1,kir:1,spr:.060,kick:2.7,sight:.073,ads:.30,z:1.15,rng:34,snd:'sg'},
- KEL:{name:'Sarı Keleş',tr:'Dipçiksiz kısa Kalaşnikof, sarı kaplama',cls:'rifle',price:15000,dmg:34,rpm:680,mag:30,auto:1,spr:.021,kick:1.3,sight:.0905,ads:.32,z:1.3,rng:100,snd:'r2'},
+ KEL:{name:'Sarı Keleş',tr:'Dipçiksiz kısa Kalaşnikof. Çok seri atar, tek mermisi hafif',cls:'rifle',price:15000,dmg:26,rpm:900,mag:30,auto:1,spr:.0205,kick:.95,sight:.0905,ads:.32,z:1.3,rng:100,snd:'r2'},
  M4A:{name:'M4',tr:'Hızlı, isabetli, temiz nişangâh',cls:'rifle',price:21000,dmg:31,rpm:790,mag:30,auto:1,spr:.0095,kick:.78,sight:.1000,ads:.30,z:1.45,rng:135,snd:'r1'},
  FPS230:{name:'Karabina 230',tr:'Dengeli saldırı tüfeği',cls:'rifle',price:17000,dmg:30,rpm:720,mag:30,auto:1,spr:.011,kick:.85,sight:.1445,ads:.30,z:1.45,rng:130,snd:'r1'},
  TR1:{name:'TR-1 Dürbünlü',tr:'Uzaktan tek tek indir',cls:'rifle',price:26000,dmg:62,rpm:300,mag:20,spr:.004,kick:1.4,sight:.0905,ads:.26,z:3.2,scope:1,rng:260,snd:'r2'},
