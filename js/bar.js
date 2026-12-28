@@ -1,5 +1,5 @@
 // Kara Kedi Bar'daki insanlar: yanına gidip konuşulur. Cümleler ses.js üzerinden seslenir, yazısı ekranda kalır.
-import {g,P,SV,saveGame,wrap,insideVen} from './game.js';import {city} from './city.js';import {Actor} from './chars.js';import {play} from './audio.js';import {EC} from './ece.js';import {konusuyor} from './ses.js';import {cengoYok,affetti} from './hikaye.js';
+import {g,P,SV,saveGame,wrap,insideVen} from './game.js';import {city} from './city.js';import {Actor} from './chars.js';import {play} from './audio.js';import {EC} from './ece.js';import {konusuyor} from './ses.js';import {cengoYok,affetti,hikKisi,hikSoz} from './hikaye.js';
 const R=Math.random,H=Math.PI/2;
 // yer: bar içi x,z,bakış; o: otururken yükseklik
 const BK={tarik:{ad:'Tarık',alt:'Barmen',m:'takimli',y:[4.42,-1.5,-H],o:{t:['#1a1a1d','#1a1a1d']}},cengo:{ad:'Cengo',alt:'İş adamı (kendince)',m:'lavuk',y:[-4.85,2.2,H],o:{sit:1,t:['#3a3550','#23262b']}},nevzat:{ad:'Nevzat',alt:'Dertli',m:'gomlek',y:[2.72,1.2,H],o:{sit:1,h:.30}},
@@ -24,10 +24,10 @@ const N={
   if(n==='ats'){durum.msj=1;return[3,[['Cevap geldi mi?','cvp'],['Sakin ol, ben buradayım','ism'],['Ben kaçayım','bay']]]}if(n==='atm'){durum.msj=2;return[4,M.filter(q=>q[1]!=='msj')]}if(n==='cvp'){durum.msj=3;return[5,M.filter(q=>q[1]!=='cvp')]}if(n==='sar')return[6,M];if(n==='ism')return SV.money<60?'Paran yetmiyor':[7,M.filter(q=>q[1]!=='ism'),()=>ode(60)];return[9,0]},
  buse(n){const M=[['İlayda benden bahsetti mi?','ila'],['İlayda\'yı nasıl mutlu ederim?','tuyo'],['Ne iş yapıyorsun?','is'],['Dedikodu var mı?','ded'],['Saçın çok güzel, İlayda\'dan güzelsin','flr'],['Görüşürüz','bay']];if(n==='ilk')return[0,M];if(n==='ila')return[1,M];if(n==='tuyo')return[sirayla('b',[2,3]),M];if(n==='is')return[4,M];if(n==='ded')return[sirayla('d',[6,5]),M];if(n==='flr')return[sirayla('f',[7,8]),M];return[9,0]},
  rifat(n){const M=[['Eskiden buralar nasıldı?','esk'],['Araba nasıl sürülür?','sur'],['En komik yolcun kimdi?','kom'],['Karaçam\'ı tanır mısın?','kar'],['Bir şalgam ısmarlayayım, 60 ₺','ism'],['Sağ ol amca','bay']];if(n==='ilk')return[0,M];if(n==='esk')return[sirayla('r',[1,7]),M];if(n==='sur')return[sirayla('s',[3,2]),M];if(n==='kom')return[4,M];if(n==='kar')return[5,M];if(n==='ism')return SV.money<60?'Paran yetmiyor':[6,M.filter(q=>q[1]!=='ism'),()=>ode(60)];return[8,0]}};
-export const barAd=k=>{const o=L.find(q=>q.k===k),B=BK[k];return{ad:B.ad,alt:B.alt,p:o?{x:o.x,y:1.45,z:o.z}:null}};
-export const barKisi=k=>k in BK&&L.length?barAd(k).p:null;
-export function barSoz(k,n){KON=k;const q=N[k](n);if(typeof q==='string'){g.ui.note(q,'bad');return barSoz(k,'ilk')}const t=T[k][q[0]];if(!q[1]){g.ui.note(BK[k].ad+': '+t);return null}return{t,s:q[1],f:q[2]}}
-export const barKapat=()=>{KON=null};
+export const barAd=k=>{const h=hikKisi(k);if(h)return h;const o=L.find(q=>q.k===k),B=BK[k];return{ad:B.ad,alt:B.alt,p:o?{x:o.x,y:1.45,z:o.z}:null}};
+export const barKisi=k=>hikKisi(k)?hikKisi(k).p:k in BK&&L.length?barAd(k).p:null;
+export function barSoz(k,n){KON=k;if(hikKisi(k))return hikSoz(k,n);const q=N[k](n);if(typeof q==='string'){g.ui.note(q,'bad');return barSoz(k,'ilk')}const t=T[k][q[0]];if(!q[1]){g.ui.note(BK[k].ad+': '+t);return null}return{t,s:q[1],f:q[2]}}
+export const barKonusan=()=>KON;export const barKapat=()=>{KON=null};
 export function stepBar(dt){const V=city.ven.bar;if(!V)return;const c=g.gfx.cam.position,d=Math.hypot(c.x-V.x,c.z-V.z);if(d>45){for(const o of L)o.A.group.visible=false;return}
   if(!L.length)for(const k in BK){const B=BK[k],q=V.W(B.y[0],B.y[1]),A=new Actor(B.m);if(B.o.t)A.tint(...B.o.t);A.group.position.set(q.x,B.o.h||0,q.z);A.group.rotation.y=V.a+B.y[2];g.gfx.scene.add(A.group);L.push({k,A,x:q.x,z:q.z,a:V.a+B.y[2],b:0,o:B.o})}
   for(const o of L){if(o.k==='cengo'&&cengoYok()){o.A.group.visible=false;continue}o.A.group.visible=true;o.A.setLod(d<12?0:1);const u=Math.hypot(P.x-o.x,P.z-o.z),w=wrap(Math.atan2(P.x-o.x,P.z-o.z)-o.a),bak=u<3.2?Math.max(-1.1,Math.min(1.1,w)):Math.sin(g.time*.4+(o.o.sit||0)+o.x)*.3;o.b+=(bak-o.b)*Math.min(1,dt*4);
