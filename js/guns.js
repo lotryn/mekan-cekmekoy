@@ -20,6 +20,7 @@ export const GUNS={
  M4A:{name:'M4',tr:'Hızlı, isabetli, temiz nişangâh',cls:'rifle',price:21000,dmg:31,rpm:790,mag:30,auto:1,spr:.0095,kick:.78,sight:.1000,ads:.30,z:1.45,rng:135,snd:'r1'},
  FPS230:{name:'Karabina 230',tr:'Dengeli saldırı tüfeği',cls:'rifle',price:17000,dmg:30,rpm:720,mag:30,auto:1,spr:.011,kick:.85,sight:.1445,ads:.30,z:1.45,rng:130,snd:'r1'},
  TR1:{name:'TR-1 Dürbünlü',tr:'Uzaktan tek tek indir',cls:'rifle',price:26000,dmg:62,rpm:300,mag:20,spr:.004,kick:1.4,sight:.0905,ads:.26,z:3.2,scope:1,rng:260,snd:'r2'},
+ AWP:{name:'AWP',tr:'Tek mermi, tek adam. Her atıştan sonra kolu çekilir',cls:'rifle',price:42000,dmg:150,rpm:46,mag:5,spr:.0022,kick:2.6,sight:.0756,ads:.34,z:5,scope:1,kur:1,rng:640,snd:'awp'},
 };
 export const ORDER=Object.keys(GUNS);
 // yumruk: listelerde görünmez, yalnız kavgacı mahalleli kullanır
@@ -41,9 +42,10 @@ const GRIP={
  SG:{R:[.021,-.055,.175],L:[-.066,-.075,-.250],m:[0,.032,-.385],e:[.0,.04,.05],hz:-.2},
  FPS230:{R:[.021,-.055,.120],L:[-.070,-.020,-.300],m:[0,.052,-.58],e:[-.03,.075,-.05],hz:-.3},
  TR1:{R:[.021,-.078,.215],L:[-.070,-.048,-.170],m:[0,.018,-.45],e:[.03,.02,.07],hz:-.2},
+ AWP:{R:[.021,-.070,.150],L:[-.066,-.052,-.215],m:[0,.024,-.80],e:[.03,.035,-.02],hz:-.2},
 };
 // kendi çizimleri: 2 = kabartma haritası da var
-const YENI={GLK:2,UZIA:2,SG:2,UZI:1,KEL:1};
+const YENI={GLK:2,UZIA:2,SG:2,UZI:1,KEL:1,AWP:2};
 const TPD={pistol:.50,rifle:.27};
 export const ANIM={data:null};const MODELS={};
 let mat=null;
@@ -65,7 +67,7 @@ export async function loadGuns(tick){
   ANIM.data=await (await fetch('data/weapons.json')).json();
   await Promise.all(ORDER.map(async k=>{
     const g=await loadGlb(`w_${k}`);let m=gunMaterial();
-    if(YENI[k]){const L=async(s,c)=>{const t=await T.loadAsync('data/w_'+k+s+'.jpg');if(c)t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=8;return t},[c,mr,n]=await Promise.all([L('',1),L('_m'),YENI[k]>1?L('_n'):null]);m=new THREE.MeshStandardMaterial({map:c,roughnessMap:mr,metalnessMap:mr,normalMap:n,roughness:1,metalness:1});if(k==='KEL')m.color.set('#d8c9a8');if(k==='GLK')m.color.setScalar(1.7);}else if(k==='COLT'||k==='AK47'){const t=await T.loadAsync(`data/w_${k}.jpg`);t.colorSpace=THREE.SRGBColorSpace;t.flipY=k==='AK47'?false:false;t.anisotropy=8;m=new THREE.MeshStandardMaterial({map:t,roughness:k==='COLT'?.42:.62,metalness:k==='COLT'?.55:.25})}
+    if(YENI[k]){const L=async(s,c)=>{const t=await T.loadAsync('data/w_'+k+s+'.jpg');if(c)t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=8;return t},[c,mr,n]=await Promise.all([L('',1),L('_m'),YENI[k]>1?L('_n'):null]);m=new THREE.MeshStandardMaterial({map:c,roughnessMap:mr,metalnessMap:mr,normalMap:n,roughness:1,metalness:1});if(k==='KEL')m.color.set('#d8c9a8');if(k==='GLK')m.color.setScalar(1.7);if(k==='AWP'){m.metalness=.62;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*.55+.38,.46,.92);')};m.normalScale.set(.7,.7)}}else if(k==='COLT'||k==='AK47'){const t=await T.loadAsync(`data/w_${k}.jpg`);t.colorSpace=THREE.SRGBColorSpace;t.flipY=k==='AK47'?false:false;t.anisotropy=8;m=new THREE.MeshStandardMaterial({map:t,roughness:k==='COLT'?.42:.62,metalness:k==='COLT'?.55:.25})}
     const parts={};g.scene.traverse(o=>{if(o.isMesh)parts[o.name]={geo:o.geometry,p0:o.position.clone()}});
     // uzaktakiler için tek parça
     const D=GUNS[k];D.id=k;D.grip=GRIP[k];D.tpD=TPD[D.cls];MODELS[k]={parts,mat:m};tick&&tick();
@@ -95,10 +97,14 @@ export class Gun{
     this.kick=Math.max(0,this.kick-dt*(this.kick*14+.5));this.trig=Math.max(0,this.trig-dt*8);
     if(!this.act)return;this.tm+=dt*this.sp;const f=this.tm*30,t=this.act.t;
     if(f>=this.act.n-1){this.act=null;this.reset();return}
-    samp(t.root,7,f,pv,q);const k=/fire/.test(this.actN)?0:this.actAmt;pv.multiplyScalar(k);if(k<1)q.slerp(qa.identity(),1-k);
+    samp(t.root,7,f,pv,q);const k=/fire/.test(this.actN)&&!this.def.kur?0:this.actAmt;pv.multiplyScalar(k);if(k<1)q.slerp(qa.identity(),1-k);
     this.actM.compose(pv,q,one);this.inner.matrix.copy(this.actM);this.inner.matrixWorldNeedsUpdate=true;
     for(const n in t){if(n==='root'||n==='case')continue;const m=this.parts[n];if(!m)continue;m.visible=samp(t[n],8,f,m.position,m.quaternion)}
   }
+  // kurma kolu çekilirken sağ elin silah uzayındaki yer değiştirmesi
+  kolEli(o){if(!this.def.kur||!this.act||!this.act.m||!this.act.m.KUR)return false;const f=this.tm*30,a=this.act.m.KUR,b=this.act.m.KUR_SON,w=ss(a-7,a,f)*(1-ss(b,b+7,f));if(w<=0)return false;
+    const k=this.parts.bolt,c=v(.004,-.078,.082),p=v(.034,-.039,.011).applyQuaternion(k.quaternion).add(k.position).add(v(.004,.004,.012));q.setFromEuler(new THREE.Euler(-.18*w,.25*w,.75*w));
+    o.compose(c.clone().lerp(p,w),q,one).multiply(new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z));return true}
   // ellerin o anki hedefi (silah uzayı)
   hand(){
     const g=this.def.grip,h=this._h,R=h.R,L=h.L,pist=this.def.cls==='pistol';
@@ -123,6 +129,8 @@ export class Gun{
       }
       void sP;void sF;void sN;
     }else this._lp=null;
+    // kurma kolu: sağ el kabzadan kola gider, kaldırıp çeker, itip kilitler
+    if(this.def.kur&&this.act&&this.act.m&&this.act.m.KUR&&this.parts.bolt){const f=this.tm*30,a=this.act.m.KUR,b=this.act.m.KUR_SON,w=ss(a-6,a-.5,f)*(1-ss(b,b+6,f));if(w>0){const o=this.parts.bolt,p=v(.034,-.039,.011).applyQuaternion(o.quaternion).add(o.position).add(v(.026,-.030,.088));R.p.lerp(p,w);R.i=lerp(R.i,1.15,w)}}
     L.f.normalize();L.n.addScaledVector(L.f,-L.n.dot(L.f)).normalize();R.n.set(-1,0,0);
     return h;
   }

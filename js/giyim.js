@@ -5,6 +5,7 @@ export const RNK=[[null,'Orijinal'],['#111214','Siyah'],['#e9e7e0','Beyaz'],['#7
 export const SAC=[[null,'Orijinal'],['#15110f','Siyah'],['#4a2d1a','Kahve'],['#b98a45','Kumral'],['#d9d2c4','Platin'],['#8c2a16','Kızıl'],['#2b4f9c','Mavi'],['#a8326b','Pembe']];
 export const GOZ=[['Yok',0],['Siyah gözlük',250],['Damla gözlük',400],['Numaralı gözlük',150]],ZIN=[['Yok',0],['Gümüş zincir',600],['Altın zincir',1500],['Tespih kolye',200]],SAP=[['Yok',0],['Siper şapka',200],['Bere',150],['Kasket',300]];
 export const GYK=['mavi','lavuk','genc','takimli'];
+export const OYK=[...GYK,'beyaz','iso']; // oynanabilen karakterler; kıyafeti değişenler GYK
 export const gi=()=>{const a=Array.isArray(SV.gi)?SV.gi:[];return[0,1,2,3,4,5,6].map(i=>Math.max(0,Math.min(i===3?7:i>3?3:11,a[i]|0)))};
 const M={};const mt=(k,o)=>M[k]||(M[k]=new THREE.MeshStandardMaterial(o));
 const GEO={};const geo=(k,f)=>GEO[k]||(GEO[k]=f());

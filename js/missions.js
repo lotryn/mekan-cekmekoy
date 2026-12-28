@@ -4,7 +4,7 @@ import {city,nearRoad,groundY} from './city.js';
 import {GUNS} from './guns.js';
 import {g,P,SV,saveGame,spawn,rmNpc,navAt,payOne,allP,ev,mesh,insideVen,hire,MAH} from './game.js';
 import {net} from './net.js';
-import {play} from './audio.js';import {US} from './tamir.js';import {gorevSes} from './ses.js';import {DG,KAMP} from './dogu.js';import {sahneBasla,sahneBitti,sahneKes,hikBas,TRF,affetti,cengoVarsay,islik,bolumKart} from './hikaye.js';import {EC} from './ece.js';import {EV} from './ev.js';import {T,chase,foesInCars,courier,clearTraffic,bozuk,parkDus} from './trafik.js';
+import {play} from './audio.js';import {US} from './tamir.js';import {gorevSes} from './ses.js';import {DG,KAMP} from './dogu.js';import {ara,sahneBasla,sahneBitti,sahneKes,hikBas,TRF,affetti,cengoVarsay,islik,bolumKart} from './hikaye.js';import {EC} from './ece.js';import {EV} from './ev.js';import {SNT,KULE,SIPER,siperSil} from './santiye.js';import {T,chase,foesInCars,courier,clearTraffic,bozuk,parkDus} from './trafik.js';
 const R=Math.random,ven=i=>city.ven[i],W=(i,x,z)=>{const p=ven(i).W(x,z);return{x:p.x,z:p.z}};
 const front=(i,d,s=0)=>W(i,s,ven(i).d/2+d);
 const road=(x,z,o=0)=>{const q=nearRoad(x,z,0);if(!q.r)return{x,z,a:0};return{x:q.x+q.dz*o,z:q.z-q.dx*o,a:Math.atan2(q.dx,q.dz),nm:q.r.nm,dx:q.dx,dz:q.dz}};
@@ -56,6 +56,14 @@ export const MIS=[
    {k:'clear',txt:'Elektrik gitti! Gelenleri indir',on:()=>wave(m,6,['suit','goon','suit'],['AK47','FPS230','P30L'],42),view:()=>{for(const q of A){const p=new THREE.Vector3(q.x,1.2,q.z);g.fx.boom(p,2);g.fx.fire(new THREE.Vector3(q.x,.6,q.z),1.1,45)}P.shk=1.1;g.ui.note('Holding\'in ışıkları söndü')}}]}},
  {id:'holding',ses:8,n:'Son Baskın: Karaçam Holding',d:'Işıkları söndü, defteri bizde. Karaçam Baba ofisinde bekliyor. Bu iş burada biter.',pay:20000,time:'gece',ven:'ofis',st:()=>[
    {k:'go',p:()=>front('ofis',3),r:10,txt:'Karaçam Holding\'e git',on:()=>{g.bossDead=0;navAt(ven('ofis').x,ven('ofis').z);const b=W('ofis',...ven('ofis').boss);spawn('boss',b.x,b.z,'FPS230',{sit:1,yaw:ven('ofis').a,hp:460+extra()*140});crew('ofis',affetti()?7:11,['suit','suit','iri'],['AK47','FPS230','JW2011','M4'],{pat:3})}},{k:'clear',txt:'Karaçam Baba\'yı ve korumalarını indir'},safe('ofis'),{k:'clear',txt:'Son adamlarını da indir',on:()=>wave(front('ofis',6),affetti()?5:8,['suit','iri','suit'],['AK47','FPS230','M4'],38)},back('Mekâna dön. Çekmeköy artık sizin.'),{k:'sah',sah:'final',t:75,txt:'Mekân'}]},
+ {id:'sonhesap',bol:'Son Hesap',bno:5,byer:'Karaçam Şantiyesi · Akşamüstü',n:'Son Hesap: Zırhlı Rıza',d:'Baba\'nın kardeşi Rıza otuz adamla şantiyeye yerleşmiş. Sağlamlarına çelik yelek giydirmiş. Önce kuleden dandikleri tek tek indir, sonra içeri gir, bitir.',pay:25000,time:'aksam',navk:112,st:()=>{const N=n=>n+Math.max(0,allP().length-1)*4,sinek=(n,o={})=>{for(let i=0;i<n;i++){const s=o.arka?{x:1532+R()*18,z:592+R()*20}:{x:1479+R()*46,z:572+R()*76};spawn('goon',s.x,s.z,pick(['AK47','G34','KEL','AK47','COLT']),{hp:36,snp:1,pat:5,yaw:-Math.PI/2+(R()-.5)*2,...o})}},nis=(x,z,o)=>spawn('keskin',x,z,'AWP',{hp:36,snp:2,yaw:-Math.PI/2,...o});return[
+   {k:'go',p:()=>({x:KULE.mx,z:KULE.mz}),r:10,txt:'Şantiyenin karşısındaki kuleye git',on:()=>{siperSil();navAt(SNT.x,SNT.z,true);sinek(N(12));nis(1500,592)}},
+   {k:'clear',txt:'Kuleye çık (E), adamları dürbünle indir'},
+   {k:'clear',txt:'Takviye! Dürbünü parlayana dikkat, eğil',on:()=>{if(!g.nav.in(SNT.x,SNT.z))navAt(SNT.x,SNT.z,true);sinek(N(10),{arka:1,st:1});nis(1533,596,{st:1});nis(1534,612,{st:1})}},
+   {k:'go',p:()=>({x:1470,z:613}),r:17,txt:'Kuleden in, şantiyeye gir',on:()=>{navAt(SNT.x,SNT.z,true);const n=6+extra(),Y=[[1521,590],[1527,622],[1534,606],[1518,640],[1524,600],[1538,626],[1516,578],[1530,634],[1540,592],[1512,622],[1536,614],[1522,612]];for(let i=0;i<n;i++){const y=Y[i%Y.length];spawn('zirh',y[0],y[1],pick(['AK47','M4','KEL','FPS230']),{pat:3})}}},
+   {k:'clear',txt:'Çelik yeleklileri indir. Kafa ya da bacak'},
+   {k:'clear',txt:'Zırhlı Rıza\'yı indir',view:()=>ara('Zırhlı Rıza',['Abimi bitirdiniz, beni bitiremezsiniz lan!','Bu yeleğin içinde dağ var, dağ!'],{tel:0,b:.4}),on:()=>{const e=spawn('riza',1545.5,636.5,'M4A',{st:1,hp:(430+extra()*110)*1.3});for(const q of[e,...[0,1].map(i=>spawn('zirh',1541+i*8,635.5,i?'M4':'AK47',{st:1}))]){q.hunt=1;q.lx=1505;q.lz=612;q.seen=g.time-1}}},
+   {k:'use',pts:()=>[{x:1545.9,z:638.1}],hold:3,uz:2.4,lab:'Tapuları al',txt:'Ofisten mahallenin tapularını al',done:'min'},back('Mekâna dön. Bu sefer gerçekten bitti.')]}},
 ];
 // araba işleri: her zaman açık, tekrar oynanır
 const carP=()=>{const c=courier();return c?{x:c.x,z:c.z}:front('us',8)};

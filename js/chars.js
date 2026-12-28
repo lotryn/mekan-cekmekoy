@@ -9,7 +9,7 @@ import {skyHook} from './mats.js';
 const V=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4;
 const v=(x=0,y=0,z=0)=>new V(x,y,z);
 const X=v(1,0,0),Y=v(0,1,0),Z=v(0,0,1);
-export const KINDS={mavi:{name:'Sporcu',H:1.82},genc:{name:'Genç',H:1.76},lavuk:{name:'Lavuk',H:1.80},takimli:{name:'Takımlı',H:1.84},polis:{name:'Polis',H:1.88},iri:{name:'İri',H:1.90},sari:{name:'Sarışın',H:1.76},gotik:{name:'İlayda',H:1.70},gomlek:{name:'Gömlekli',H:1.79},ceket:{name:'Ağır abi',H:1.84},kasket:{name:'Klarnetçi',H:1.72},abla:{name:'Abla',H:1.66}};
+export const KINDS={mavi:{name:'Sporcu',H:1.82},genc:{name:'Genç',H:1.76},lavuk:{name:'Lavuk',H:1.80},takimli:{name:'Takımlı',H:1.84},polis:{name:'Polis',H:1.88},iri:{name:'İri',H:1.90},sari:{name:'Sarışın',H:1.76},gotik:{name:'İlayda',H:1.70},gomlek:{name:'Gömlekli',H:1.79},ceket:{name:'Ağır abi',H:1.84},kasket:{name:'Klarnetçi',H:1.72},abla:{name:'Abla',H:1.66},beyaz:{name:'Beyaz Ceketli',H:1.82},iso:{name:'Deri Ceketli',H:1.80}};
 export const LIB={};
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export const damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
