@@ -254,6 +254,10 @@ diffuseColor.rgb=c;`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 Tn=normalize((viewMatrix*vec4(T0,0.)).xyz),Bn=normalize((viewMatrix*vec4(0,1,0,0.)).xyz);normal=normalize(Tn*gN2.x*.8*(1.-far)+Bn*gN2.y*.8*(1.-far)+normal);}`)
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;');
+    if(HAF){/* gürültü altı yerine iki kere, kabartı yok */const D=(a,b)=>{if(!s.fragmentShader.includes(a))console.warn('hafif cephe',a.slice(0,40));s.fragmentShader=s.fragmentShader.split(a).join(b)};
+      D('gN2=texture(tN,vec3(suv*2.,6.)).xyz*2.-1.;','gN2=vec3(0.,0.,1.);float nA=vn(p*.42+sd),nB=vn(vec2(p.x*3.7+sd,p.y*.24));');D('gN2=texture(tN,vec3(p/2.,10.)).xyz*2.-1.;','');
+      D('p.y+vn(p*1.3)*.7','p.y+nB*.7');D('.18*vn(p*.32+sd)','.18*nA');D('vn(vec2(p.x*4.3+sd,p.y*.22))*vn(vec2(p.x*1.1,p.y*.5+sd))','nB*(1.-nA*.8)');D('tp+vn(vec2(p.x*2.7,sd))*1.3','tp+nB*1.3');D('float dk=vn(p*.55+sd*.7);','float dk=nA;');
+      s.fragmentShader=s.fragmentShader.replace(/\{vec3 Tn=normalize[^\n]*normal\);\}/,'').replace(/if\(uDet>\.5\)\{float ds=[\s\S]*?\n(?=if\(v2<0\.&&fl<2\.5&&g0)/,'')}
     sade(s);// renk çarpımı map aşamasında gerekli
     skyHook(s,1.6);s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor=mix(material.specularColor,vec3(.11),gGl);material.specularColorBlended=mix(material.specularColorBlended,vec3(.11),gGl);');
     s.fragmentShader=s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor=vec4(diffuse*vColor.rgb,opacity);');
