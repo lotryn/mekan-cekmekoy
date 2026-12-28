@@ -1,7 +1,7 @@
 // Ses: konumlu efektler, döngüler
 export const vol={master:.8,sfx:1,music:.45,amb:.6,ses:1};
 let C=null,out,bus={},lis={x:0,y:0,z:0,rx:1,rz:0},B={};
-const N=['p1','p2','r1','r2','sg','far','mout','min','slide','shell','empty','st0','st1','st2','st3','flesh','wall','ric','case','hit','kill','hurt','ui','cash','boom','door','siren','eng','skid','crash','amb','club','tema','korna','eng2','vites','cam','teneke','cakmak','koz','cizir','yelle','roman','yagmur','gok','zar','tas','tel'];
+const N=['p1','p2','r1','r2','sg','far','mout','min','slide','shell','empty','st0','st1','st2','st3','flesh','wall','ric','case','hit','kill','hurt','ui','cash','boom','door','siren','eng','skid','crash','amb','club','tema','korna','eng2','vites','cam','teneke','cakmak','koz','cizir','yelle','roman','yagmur','gok','zar','tas','tel','mars'];
 export function initAudio(){if(C){C.resume();return}try{C=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;out=C.createGain();out.connect(cp);cp.connect(C.destination);for(const k of['sfx','music','amb','ses']){bus[k]=C.createGain();bus[k].connect(out)}applyVol();for(const[n,f]of pend)(wait[n]??=[]).push(f);
   for(const n of N)fetch(`data/s_${n}.mp3`).then(r=>r.arrayBuffer()).then(a=>C.decodeAudioData(a)).then(b=>{B[n]=b;(wait[n]||[]).forEach(f=>f());delete wait[n]}).catch(()=>{})}

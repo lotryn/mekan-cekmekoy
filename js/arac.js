@@ -143,7 +143,7 @@ export class Car{
   // st: direksiyon (-1..1), v: hız, rpm: devir, ax/az: yanal/boyuna ivme
   tick(dt,{st=0,v=0,rpm=900,ax=0,az=0,brk=0,on=0,slip=0}={}){const D2=(a,b,k)=>a+(b-a)*(1-Math.exp(-k*dt));const m=this.o,sf=m.b?.6:1;this.pit=D2(this.pit,Math.max(-.045,Math.min(.05,-az*.0052*sf)),7);this.rol=D2(this.rol,Math.max(-.075,Math.min(.075,ax*.0068*sf)),7);const jt=Math.min(1,Math.abs(v)/20)*.0022*Math.sin(this.sp*2.1);this.b.position.y=-this.low+jt;this.b.rotation.set(this.pit,0,this.rol);
     this.sp+=v*dt/this.i.r;for(const p of this.w){p.rotation.y=p.f?st*.58:0;p.m.rotation.x=(p.x<0?-1:1)*(p.f||!slip?this.sp:this.sp*1.0)}
-    this.dir.rotation.z=st*2.35;if(this.l)return;const nd=(i,t)=>{this.nd[i].rotation.z=(220-260*Math.max(0,Math.min(1,t)))*PI/180};nd(0,Math.abs(v)*3.6/(CARS[this.k].yeni?270:180));nd(1,rpm/8000);nd(2,.62);nd(3,.48);
+    this.dir.rotation.z=st*2.35;if(on!==this.lon||brk!==this.lbr){this.lon=on;this.lbr=brk;this.lights(on,brk)}if(this.l)return;const nd=(i,t)=>{this.nd[i].rotation.z=(220-260*Math.max(0,Math.min(1,t)))*PI/180};nd(0,Math.abs(v)*3.6/(CARS[this.k].yeni?270:180));nd(1,rpm/8000);nd(2,.62);nd(3,.48);
     // boncuk sarkacı
-    const s=this.sa,g=9.8/.1;s[2]+=(-g*Math.sin(s[0])-az*4.5-2.6*s[2])*dt;s[3]+=(-g*Math.sin(s[1])+ax*4.5-2.6*s[3])*dt;for(let i=0;i<2;i++){s[i+2]=Math.max(-14,Math.min(14,s[i+2]));s[i]=Math.max(-1,Math.min(1,s[i]+s[i+2]*dt))}this.sal.rotation.set(-s[0],0,s[1]);if(on!==this.lon||brk!==this.lbr){this.lon=on;this.lbr=brk;this.lights(on,brk)}}
+    const s=this.sa,g=9.8/.1;s[2]+=(-g*Math.sin(s[0])-az*4.5-2.6*s[2])*dt;s[3]+=(-g*Math.sin(s[1])+ax*4.5-2.6*s[3])*dt;for(let i=0;i<2;i++){s[i+2]=Math.max(-14,Math.min(14,s[i+2]));s[i]=Math.max(-1,Math.min(1,s[i]+s[i+2]*dt))}this.sal.rotation.set(-s[0],0,s[1]);}
 }
