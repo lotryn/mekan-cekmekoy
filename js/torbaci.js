@@ -15,7 +15,8 @@ export const torbaPak=()=>[...TBI],torbaOku=a=>{TBI.clear();if(Array.isArray(a))
 // bıçaklı saldırı: tüm gücüyle koşar, dibine girince saplar. st 7 koşarken bıçak elde, st 8 saplama
 const cek=(p,b)=>{p.d=4;p.kt=0;p.sp4=0;p.vt=.0;p.st=7;p.tik=0;p.gt=0;payOne(b.id,0,'bicak')};
 const kac=p=>{p.d=1;p.kt=0;p.scr=1;p.st=2};
-function saldir(p,dt,b,bd){p.kt+=dt;if(!b||b.car||bd>60){kac(p);return true}
+const arabada=b=>(g.rem.get(b.id)||P).inCar;
+function saldir(p,dt,b,bd){p.kt+=dt;if(!b||arabada(b)||bd>60){kac(p);return true}
   if(p.sen>0){p.sen-=dt;p.st=7;p.sp4=0;return true}
   const a=Math.atan2(b.x-p.x,b.z-p.z);let da=(a-p.yaw+Math.PI)%6.2832;if(da<0)da+=6.2832;da-=Math.PI;p.yaw+=da*Math.min(1,dt*12);
   if(p.vt>0){const o=p.vt;p.vt-=dt;p.st=8;if(o>.30&&p.vt<=.30){if(bd<1.75)dmgPlayer(b.id,24+R()*12,p.x,p.z,-1)}if(p.vt<=0)p.bk=.28+R()*.3;if(bd>.9){p.x+=Math.sin(p.yaw)*2.4*dt;p.z+=Math.cos(p.yaw)*2.4*dt}return true}
@@ -28,20 +29,20 @@ function saldir(p,dt,b,bd){p.kt+=dt;if(!b||b.car||bd>60){kac(p);return true}
   if(Math.hypot(p.x-ox,p.z-oz)<p.sp4*dt*.25){p.tik+=dt;if(p.tik>1.4){kac(p)}}else p.tik=0;return true}
 // kurucu: true dönerse yayanın geri kalanı çalışmaz. d: 0 bekler, 1 kaçar, 2 yakalandı, 3 bırakıldı, 4 bıçakla saldırır
 export function tbAdim(p,dt,rm){if(p.dead)return false;const A=allP();let b=null,bd=1e9;for(const a of A){const d=uz(a,p);if(d<bd){bd=d;b=a}}
-  if(b){const r=b.me?P:g.rem.get(b.id);b.car=b.id===undefined?0:(r?r.inCar:P.inCar)}
+  const ar=b?arabada(b):0;
   if(p.d===4)return saldir(p,dt,b,bd);
   if(p.d===2){p.st=3;p.kt+=dt;if(p.kt>1.6&&!p.ar){p.ar=1;payOne(p.kim,Math.round((320+R()*480)/10)*10,'torba')}if(p.kt>5){p.d=3;p.tb=1;p.kt=0}return true}
   if(p.d===3){p.ft=2;p.rs=4;if(b)p.th=[b.x,b.z];p.kt+=dt;if(p.kt>8&&(bd>45||p.kt>40&&bd>14)){rm(p);return true}return false}
   if(!b){p.st=1;return true}
   let kork=0;for(const s of g.noise)if(g.time-s[3]<.3&&Math.hypot(s[0]-p.x,s[1]-p.z)<26)kork=1;const gor=bd<10&&city.solid.los(b.x,1.5,b.z,p.x,1.4,p.z);
-  if(p.d===0){if(gor||kork){if(!b.car&&bd<30&&(p.ad??=R())<.72)cek(p,b);else kac(p);if(p.d===4)return true}else{p.st=1;p.yw-=dt;if(p.yw<=0){p.yw=2+R()*4;p.hy=p.yaw+(R()-.5)*1.8}if(p.hy!=null)p.yaw+=(p.hy-p.yaw)*Math.min(1,dt*2);if(bd>330)rm(p);return true}}
+  if(p.d===0){if(gor||kork){if(!ar&&bd<30&&(p.ad??=R())<.72)cek(p,b);else kac(p);if(p.d===4)return true}else{p.st=1;p.yw-=dt;if(p.yw<=0){p.yw=2+R()*4;p.hy=p.yaw+(R()-.5)*1.8}if(p.hy!=null)p.yaw+=(p.hy-p.yaw)*Math.min(1,dt*2);if(bd>330)rm(p);return true}}
   p.kt+=dt;p.rs=p.kt<5?5.7:p.kt<14?5.1:4.5;p.ft=2;p.th=[b.x,b.z];if(p.dus>0){p.dus-=dt;p.st=3;return true}
   p.kac=bd>85?(p.kac||0)+dt:0;if(p.kac>5){rm(p);return true}return false}
 export function tbVur(p,d,by,who){p.hp-=d;
   if(p.hp<=0){p.dead=true;p.dt=0;p.st=5;p.ldx=p.x-by.x;p.ldz=p.z-by.z;TBI.delete(p.id);heat(2.5);if(who&&p.d<2||who&&p.d===4)payOne(who,Math.round((220+R()*380)/10)*10,'torbo');return}
   if(p.d>=2&&p.d!==4)return;p.sen=.32;p.vt=0;
   if(p.hp<30){p.d=1;p.kt=0;p.dus=6;return} // ağır yaralı: yere çöker, yakalanır
-  const b=allP().find(a=>a.id===who)||allP()[0];if(b&&p.d!==4&&Math.hypot(b.x-p.x,b.z-p.z)<26&&!(b.id===undefined?P:g.rem.get(b.id)||P).inCar)cek(p,b);else if(p.d===0)kac(p)}
+  const b=allP().find(a=>a.id===who)||allP()[0];if(b&&p.d!==4&&Math.hypot(b.x-p.x,b.z-p.z)<26&&!arabada(b))cek(p,b);else if(p.d===0)kac(p)}
 const yakala=(p,kim)=>{if(!p||!p.tb||p.d>=2)return false;p.d=2;p.kt=0;p.kim=kim;p.st=3;return true};
 export const tbYakin=()=>{let b=null,bd=2.1;for(const p of T.peds.values()){if(p.lk!==TB_LK||!TBI.has(p.id)||p.dead||p.st>=7)continue;const d=Math.hypot((p.rx??p.x)-P.x,(p.rz??p.z)-P.z);if(d<bd){bd=d;b=p}}return b};
 export function tbTut(p,me){play('slide',{g:.6,r:.7});play('flesh',{g:.35});P.shk=Math.max(P.shk,.25);if(g.host)yakala(p,me);else ev('tby',p.id);g.ui.note('Yakaladın! Üstünü arıyorsun…')}
