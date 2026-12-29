@@ -12,7 +12,7 @@ let bek=0;
 const ver=(id)=>{const c=T.cars.get(id);if(!uygun(c))return null;const d=[c.k,c.mod||c.C.mod,Math.round(c.x*100)/100,Math.round(c.z*100)/100,Math.round(c.yaw*1000)/1000,Math.round(durum(c)*100)];rmCar(c);return d};
 const iste=(c,m)=>{if(g.time-bek<1.2)return;bek=g.time;if(g.host){const d=ver(c.id);d?al(m,d):0}else ev('gsp',c.id,m)};
 export function gaspEv(r,t,a,b){if(t==='gsp'){if(!g.host)return;const d=ver(+a);ev('gspr',r.id,[b===1?1:0,...(d||[])])}
-  if(t==='gspr'&&a===net.me&&Array.isArray(b)){const[m,k,mod,x,z,y,h]=b;if(!CK.includes(k)||!/^\d{7,8}[0-9a-z]{0,19}$/.test(mod)||![x,z,y,h].every(v=>typeof v==='number'&&isFinite(v))){g.ui.note('Araba gitmiş','bad');return}al(m,[k,mod,x,z,y,cl(h,0,100)])}}
+  if(t==='gspr'&&a===net.me&&Array.isArray(b)){const[m,k,mod,x,z,y,h]=b;if(!CK.includes(k)||!/^\d{7,8}[0-9a-z]{0,21}$/.test(mod)||![x,z,y,h].every(v=>typeof v==='number'&&isFinite(v))){g.ui.note('Araba gitmiş','bad');return}al(m,[k,mod,x,z,y,cl(h,0,100)])}}
 function yap(d){const[k,mod,x,z,yaw,h]=d,c=makeVeh(0,k,mod);Object.assign(c,{x,z,yaw,hp:CARS[k].can*h/100,pt:h<1?1:0,cal:1,kon:0});g.gfx.scene.add(c.m);poseCarC(c,.1,false);return c}
 // elimdeki gasplı araba yok olmasın: kenarda bekler
 export function calBirak(){const c=P.car;if(!c||!c.cal||c.wr||P.hal)return false;P.hal={c,bag:0};c.kon=0;c.rid=0;if(g.mir)g.mir.at(null);P.wh=null;P.car=null;return true}
@@ -40,7 +40,7 @@ export function stepHal(dt){const h=P.hal;let i=0;if(h){const c=h.c,t=P.car,L=in
   for(const r of g.rem.values()){const h=r.hl;if(!h)continue;const c=h.c,k=1-Math.exp(-dt*9);if(Math.hypot(c.x-h.x,c.z-h.z)>10){c.x=h.x;c.z=h.z;c.yaw=h.yaw}const x0=c.x,z0=c.z;c.x+=(h.x-c.x)*k;c.z+=(h.z-c.z)*k;c.yaw+=wrap(h.yaw-c.yaw)*k;c.v=((c.x-x0)*Math.sin(c.yaw)+(c.z-z0)*Math.cos(c.yaw))/Math.max(dt,.001);const d=D(c,g.gfx.cam.position.x,g.gfx.cam.position.z);c.m.visible=d<200;c.C.lod(d<34?0:1);poseCarC(c,dt,false);carFx(c,dt,d);if(h.bag&&r.car&&i<4)ip(i++,uc(r.car,-1),uc(c,1),1)}
   if(RP)for(let j=i;j<4;j++)if((RP.son|0)>j)ip(j,null,null,0);if(RP)RP.son=i}
 export const halPaket=d=>{const h=P.hal;if(!h)return;const c=h.c;d.hl=[CK.indexOf(c.k),c.mod||c.C.mod,Math.round(c.x*50),Math.round(c.z*50),Math.round(c.yaw*200),h.bag?1:0,c.pt?0:Math.round(durum(c)*100)]};
-export function halOku(r,d){const a=d.hl;if(!Array.isArray(a)||!CK[a[0]]||!/^\d{7,8}[0-9a-z]{0,19}$/.test(a[1])||!a.slice(2).every(v=>isFinite(+v))){halTemiz(r);return}const k=CK[a[0]];if(r.hl&&(r.hl.c.k!==k||r.hl.m!==a[1]))halTemiz(r);const x=a[2]/50,z=a[3]/50,yaw=a[4]/200;if(!r.hl){const c=makeVeh(0,k,a[1]);Object.assign(c,{x,z,yaw});g.gfx.scene.add(c.m);r.hl={c,m:a[1]}}Object.assign(r.hl,{x,z,yaw,bag:a[5]?1:0});r.hl.c.hp=CARS[k].can*a[6]/100;r.hl.c.pt=a[6]<1?1:0}
+export function halOku(r,d){const a=d.hl;if(!Array.isArray(a)||!CK[a[0]]||!/^\d{7,8}[0-9a-z]{0,21}$/.test(a[1])||!a.slice(2).every(v=>isFinite(+v))){halTemiz(r);return}const k=CK[a[0]];if(r.hl&&(r.hl.c.k!==k||r.hl.m!==a[1]))halTemiz(r);const x=a[2]/50,z=a[3]/50,yaw=a[4]/200;if(!r.hl){const c=makeVeh(0,k,a[1]);Object.assign(c,{x,z,yaw});g.gfx.scene.add(c.m);r.hl={c,m:a[1]}}Object.assign(r.hl,{x,z,yaw,bag:a[5]?1:0});r.hl.c.hp=CARS[k].can*a[6]/100;r.hl.c.pt=a[6]<1?1:0}
 export const halTemiz=r=>{if(r&&r.hl){g.gfx.scene.remove(r.hl.c.m);r.hl.c.C&&r.hl.c.C.birak();r.hl=null}};
 // ---------- Usta Cemal: tamir, satış, garaja katma
 const liste=()=>[P.car&&P.car.cal&&!P.car.wr?P.car:null,P.hal&&P.hal.c].filter(c=>c&&US.x!=null&&D(c,US.x,US.z)<26);

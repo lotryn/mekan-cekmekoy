@@ -28,9 +28,9 @@ export const VREN=[['#f0f0ec','Beyaz'],['#0a0a0b','Siyah'],['#b80f14','Kırmız�
 export const PAKET=[['Rüzgâr','Alçak ve sade sokak takımı',{r:4,b:2,jt:5,jr:0,jk:3,ot:1,at:1,mp:1,cg:0,kp:3,tv:1,kn:2,ec:2,vn:9,vr:3,bt:1,cb:4,no:0}],['Yırtıcı','En geniş, en sert takım',{r:9,b:2,jt:4,jr:2,jk:2,ot:4,at:2,mp:3,cg:1,kp:1,tv:2,kn:4,ec:3,vn:10,vr:4,bt:1,cb:1,no:0}],['Orman Rallisi','Çamurluklar, tavan lambaları, numara',{r:0,b:0,jt:7,jr:4,jk:1,ot:2,at:3,mp:1,cg:2,kp:1,tv:3,kn:2,ec:1,vn:2,vr:2,bt:0,fr:1,kf:1,cb:2,no:4}],['Gece Ateşi','Siyah üstüne alev, karbon kanat',{r:2,b:3,jt:6,jr:6,jk:1,ot:3,at:2,mp:2,cg:1,kp:2,tv:0,kn:5,ec:4,n:2,vn:3,vr:5,bt:2,fr:3,cb:5,no:7}]];
 export const paketFiyat=(m,o)=>{let t=0;for(const k in o){const v=o[k];if((m[k]||0)===v)continue;const P=PARCA[k];t+=P?Array.isArray(P[2])?P[2][v]:P[2]:{r:250,b:v*450,jt:1300,jr:v?300:0,jk:v?400:0,n:v?800:0}[k]||0}return Math.round(t*.85/50)*50};
 export const NXS=[0,3,5,8];
-const EKS=['jt','jr','jk','ot','at','mp','cg','kp','tv','kn','ec','vn','vr','bt','fr','kf','nx','cb','no'],EKN=[10,10,6,5,4,4,3,5,5,6,5,11,10,5,5,2,4,6,10];
+const EKS=['jt','jr','jk','ot','at','mp','cg','kp','tv','kn','ec','vn','vr','bt','fr','kf','nx','cb','no','fn','df'],EKN=[10,10,6,5,4,4,3,5,5,6,5,11,10,5,5,2,4,6,10,4,3];
 export const DEFM={yigit:'0000000',poyraz:'2211000',zipkin:'3000000',emektar:'4000000',pera:'4010000',kara:'2112000',ates:'1120100',sultan:'21120001',boran:'4010000'}; // renk,basık,jant,film,egzoz,neon,motor+spoiler*4
-export const dmod=s=>{const a=String(s||'0000000').padEnd(27,'0').slice(0,27).split('').map(c=>parseInt(c,36)||0);return{r:a[0]%10,b:a[1]%4,j:a[2]%4,f:a[3]%4,e:a[4]%3,n:a[5]%6,m:a[6]%4,s:a[6]>>2&1,c:a[7]===1?1:0,...Object.fromEntries(EKS.map((k,i)=>[k,(a[8+i]||0)%EKN[i]]))}};
+export const dmod=s=>{const a=String(s||'0000000').padEnd(29,'0').slice(0,29).split('').map(c=>parseInt(c,36)||0);return{r:a[0]%10,b:a[1]%4,j:a[2]%4,f:a[3]%4,e:a[4]%3,n:a[5]%6,m:a[6]%4,s:a[6]>>2&1,c:a[7]===1?1:0,...Object.fromEntries(EKS.map((k,i)=>[k,(a[8+i]||0)%EKN[i]]))}};
 export const emod=o=>''+o.r+o.b+o.j+o.f+o.e+o.n+(o.m+o.s*4)+(o.c?1:0)+EKS.map(k=>(o[k]||0).toString(36)).join('').replace(/0+$/,'');
 export const jno=o=>o.jt?3+o.jt:o.j;
 const D={},W={};
