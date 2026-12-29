@@ -1,5 +1,5 @@
 // Evin: eşya ve boya satın alma, silahları masaya bırakma
-import * as THREE from 'three';import {g,P,SV,saveGame,equip,gunId,varMi,silahDuzelt,camDir} from './game.js';import {GUNS,Gun} from './guns.js';import {EV,evIci,icYenile} from './ev.js';import {city} from './city.js';import {play} from './audio.js';import {doyur} from './mangal.js';
+import * as THREE from 'three';import {g,P,SV,saveGame,equip,gunId,varMi,silahDuzelt,camDir} from './game.js';import {GUNS,Gun} from './guns.js';import {EV,evIci,icYenile} from './ev.js';import {city} from './city.js';import {play} from './audio.js';import {setCam} from './game.js';import {doyur} from './mangal.js';
 const K0=[0,0,215,0],AH=[8,0,120,0],DK=[.055,.055,.06],MT=[0,220,60,0],IS=[0,0,200,2],TS=[11,0,60,0];
 export const DUV=[['Krem',[.98,.94,.84]],['Kırık beyaz',[1.0,.99,.96]],['Antrasit',[.30,.32,.35]],['Zeytin',[.48,.53,.38]],['Petrol',[.20,.38,.42]],['Kiremit',[.78,.44,.32]],['Lacivert',[.20,.27,.46]]],PAR=[['Eski parke',[1,.92,.82],[8,0,150,0]],['Koyu meşe',[.46,.31,.22],[8,0,80,0]],['Açık meşe',[1.25,1.10,.92],[8,0,95,0]],['Beyaz mermer',[.96,.96,.95],[9,0,35,0]]];
 export const DF=22000,PF=48000;
@@ -17,7 +17,7 @@ export function evEsya(F,D){const WL=D/2;
   if(eV(7)){F(-1.95,.045,1.35,3.5,.02,2.7,[.62,.58,.50],[12,0,250,0]);F(-1.95,.052,1.35,3.2,.018,2.4,[.20,.24,.32],[12,0,250,0]);F(-1.95,.058,1.35,2.5,.016,1.7,[.62,.58,.50],[12,0,250,0]);F(-2.55,.05,-.35,2.9,.02,1.4,[.62,.58,.50],[12,0,250,0]);for(const[x,c1,c2]of[[1.35,[.10,.22,.32],[.92,.62,.22]],[-.35,[.86,.82,.72],[.62,.16,.12]]]){F(x,1.35,WL-.03,.72,.98,.04,[.72,.56,.28],MT);F(x,1.39,WL-.055,.64,.90,.012,[.95,.94,.90],K0);F(x,1.48,WL-.066,.48,.72,.008,c1,K0);F(x-.05,1.62,WL-.073,.26,.26,.006,c2,K0);F(x+.08,1.56,WL-.077,.12,.44,.006,[.95,.92,.85],K0)}}
   // tadilat defteri: kapının solundaki duvarda
   F(1.72,1.18,WL-.02,.26,.38,.02,[.45,.28,.16],AH);F(1.72,1.20,WL-.035,.21,.30,.008,[.94,.92,.86],K0);F(1.72,1.52,WL-.04,.09,.04,.02,[.65,.67,.70],MT);for(let i=0;i<5;i++)F(1.70,1.44-i*.045,WL-.041,.14-(i%2)*.03,.008,.003,[.3,.3,.32],K0)}
-export const evSolid=S=>{if(eV(5)&&!EV.ben.ks){EV.ben.ks=1;S(3.96,.75,.44,2.0,.82)}};
+let ONZ=0;export const evSolid=S=>{if(!ONZ&&eV(5)&&!EV.ben.ks){EV.ben.ks=1;S(3.96,.75,.44,2.0,.82)}};
 // ---- silah bırakma yerleri
 const YR=()=>{const y=eV(2)?.668:.60,L=[];for(let i=0;i<3;i++)L.push({s:'m',i,x:2.35,z:.35-.25+i*.25,y:.765,r:Math.PI/2,ad:'masaya'});for(let i=0;i<3;i++)L.push({s:'y',i,x:-2.7,z:-1.32-i*.31,y,r:Math.PI/2,ad:'yatağa'});if(eV(5)){for(let i=0;i<4;i++)L.push({s:'k',i,x:3.87+(i&1)*.20,z:.75+(i>1?.5:-.5),y:.81,r:0,ad:'konsola'});for(let i=0;i<3;i++)L.push({s:'d',i,x:4.105,z:.75,y:1.29+i*.34,r:0,as:1,ad:'duvara'})}return L};
 let G=null,iz='',ark='';const V=()=>new THREE.Vector3();
@@ -40,8 +40,13 @@ export function evimTip(E,pr,tip){if(evIci()!==EV.ben||P.ot)return false;const o
   return false}
 // ---- pencere
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},fm=n=>n.toLocaleString('tr-TR')+' ₺';
-export function evPencere(B,yaz){const yen=()=>evPencere(B,yaz),m=eH(),tp=B.scrollTop,al=(f,q)=>{if(SV.money<f){play('empty');return}SV.money-=f;q();play('cash');play('min',{g:.4});icYenile();saveGame();yen()};yaz(fm(SV.money));B.innerHTML='';
+// önizleme kamerası: ev içi yerel [göz], [bakılan]; panel solda, eşya sağda kalsın
+const KAM=[[[-.7,1.55,-.35],[-4.05,1.0,1.35]],[[-2.9,1.6,-.5],[-.2,.55,1.35]],[[.2,1.75,-.5],[-2.75,.75,-2.3]],[[.9,1.65,-.2],[2.9,1.15,-3]],[[2.1,1.6,1.3],[3.7,.85,2.6]],[[1.4,1.6,.1],[4.1,1.3,.75]],[[1.2,1.5,2.6],[-2,2.0,-1.4]],[[1.4,1.95,-1.2],[-1.6,.5,2.3]],[[2.4,1.7,2.7],[-2,1.0,-1.8]]];
+export function yanKam(p,f){const dx=f.x-p.x,dz=f.z-p.z,l=Math.hypot(dx,dz)||1,q=innerWidth>760?.26*l:0,b=f.clone();b.x+=dz/l*q;b.z-=dx/l*q;setCam(p,b)}
+const kam=i=>{const o=EV.ben,[a,b]=KAM[i],p=o.W(a[0],a[2],a[1]),f=o.W(b[0],b[2],b[1]);g.ui.kamera=()=>yanKam(p,f);g.ui.kamera.gizle=1};
+const bak=(i,q)=>()=>{const m=eH(),e0={...m};q(m);ONZ=1;icYenile();ONZ=0;kam(i);return()=>{Object.assign(SV.evg,e0);ONZ=1;icYenile();ONZ=0;if(g.ui.open==='evim')kam(8)}};
+export function evPencere(B,yaz){kam(8);const yen=()=>evPencere(B,yaz),m=eH(),tp=B.scrollTop,al=(f,q)=>{if(SV.money<f){play('empty');return}SV.money-=f;q();play('cash');play('min',{g:.4});icYenile();saveGame();yen()};yaz(fm(SV.money));B.innerHTML='';
   B.append(el('p','mgd','Silahını masaya, yatağa ya da silah duvarına bırakabilirsin: elindeyken oraya bak, E\'ye bas. Evde duran silaha polis el koyamaz.'));
-  B.append(el('h3','','Eşyalar'));{const L=el('div','mkg');EES.forEach(([ad,f,d],i)=>{const v=m.e>>i&1,b=el('button','it'+(v?' eq':''));b.append(el('strong','',ad),el('small','',d),el('span','pr',v?'Senin':fm(f)));b.disabled=!!v||SV.money<f;b.onclick=()=>al(f,()=>{m.e|=1<<i});L.append(b)});B.append(L)}
-  const ren=(t,A,k,f,hex)=>{B.append(el('h3','',t));const L=el('div','bys');A.forEach(([ad,c],i)=>{const on=m[k]===i,b=el('button','byb'+(on?' on':'')),q=el('i');q.style.background='rgb('+c.map(v=>Math.round(Math.min(1,v)**(1/2.2)*255)).join(',')+')';b.append(q,el('strong','',ad),el('small','',on?'Şimdiki':fm(f)));b.disabled=on||SV.money<f;b.onclick=()=>al(f,()=>{m[k]=i});L.append(b)});B.append(L)};ren('Duvar boyası',DUV,'d',DF);ren('Zemin',PAR,'p',PF);B.scrollTop=tp}
+  B.append(el('h3','','Eşyalar'));{const L=el('div','mkg');EES.forEach(([ad,f,d],i)=>{const v=m.e>>i&1,b=el('button','it'+(v?' eq':''));b.append(el('strong','',ad),el('small','',d),el('span','pr',v?'Senin':fm(f)));b.disabled=!!v||SV.money<f;b.onizle=bak(i,m=>{m.e|=1<<i});b.onclick=()=>al(f,()=>{m.e|=1<<i});L.append(b)});B.append(L)}
+  const ren=(t,A,k,f,hex)=>{B.append(el('h3','',t));const L=el('div','bys');A.forEach(([ad,c],i)=>{const on=m[k]===i,b=el('button','byb'+(on?' on':'')),q=el('i');q.style.background='rgb('+c.map(v=>Math.round(Math.min(1,v)**(1/2.2)*255)).join(',')+')';b.append(q,el('strong','',ad),el('small','',on?'Şimdiki':fm(f)));b.disabled=on||SV.money<f;b.onizle=bak(8,m=>{m[k]=i});b.onclick=()=>al(f,()=>{m[k]=i});L.append(b)});B.append(L)};ren('Duvar boyası',DUV,'d',DF);ren('Zemin',PAR,'p',PF);B.scrollTop=tp}
 window.__EVIM={YR,birak,geriAl,eH,icYenile:()=>icYenile()};
