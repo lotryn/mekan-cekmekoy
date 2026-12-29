@@ -1,4 +1,5 @@
 // Dünya malzemeleri: katmanlı doku dizisi, cephe gölgelendiricisi
+import {DENIZ_GLSL} from './deniz.js';
 import * as THREE from 'three';import {HAF,ORT,SADE,sade} from './hafif.js';
 export const LAYERS=['','asf','kal','top','cim','sah','siva','kir','ahsap','fayans','tugla','beton','hali'];
 const SC=[1,1/4,1/2,1/6,1/3,1/3,1/3,1/2,1/2,1/2,1/2,1/4,1/2];
@@ -35,10 +36,10 @@ const CATLAK=`vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973))
 vec3 vor(vec2 x){vec2 n=floor(x),f=x-n,mg=vec2(0.),mr=vec2(0.),e0=vec2(0.);float md=8.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(i,j),r=g+h22(n+g)-f;float d=dot(r,r);if(d<md){md=d;mr=r;mg=g;}}md=8.;
 for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=mg+vec2(i,j),r=g+h22(n+g)-f,k=r-mr;if(dot(k,k)>1e-5){k=normalize(k);float d=dot(.5*(mr+r),k);if(d<md){md=d;e0=k;}}}return vec3(md,e0);}`;
 // k: x katman, y metal, z pürüz, w bayrak (1 boya, 2 ışık) — lightmap isteğe bağlı
-export function worldMaterial({lm=null,ground=false,paint=null,inst=false,side}={}){
+export function worldMaterial({lm=null,ground=false,paint=null,inst=false,side,deniz=0}={}){
   const m=new THREE.MeshStandardMaterial({vertexColors:!ground,metalness:1,roughness:1,...(side?{side}:{})});
   if(lm){m.lightMap=lm;m.lightMapIntensity=0}
-  m.defines={...(ground?{GROUND:1}:{}),...(lm?{LMAP:1}:{}),...(inst?{INSTP:1}:{})};
+  m.defines={...(ground?{GROUND:1}:{}),...(lm?{LMAP:1}:{}),...(inst?{INSTP:1}:{}),...(deniz?{SEAOK:1}:{})};
   const uP=m.userData.paint={value:new THREE.Color(paint||'#fff')};
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{tC:{value:TEX.c},tN:{value:TEX.n},uPaint:uP,uNight:G.night,uLm:G.lm,uWet:G.wet,uRain:G.rain,uTm:G.time,uDet:G.det,uSunW:G.sunW});
@@ -70,6 +71,9 @@ float gsc(float l){return l<1.5?.25:l<2.5?.5:l<3.5?.1667:l<5.5?.3333:l<6.5?.3333
 ${NOISE}
 ${lm?'':CATLAK}`)
     .replace('#include <map_fragment>',`#include <map_fragment>
+#if !defined(SEAOK)&&!defined(INSTP)
+${DENIZ_GLSL}
+#endif
 ${lay}
 gLy=ly;gNt=vec3(0,0,1);vec3 an=abs(vBn);vec2 bu=an.y>an.x&&an.y>an.z?vBp.xz:an.x>an.z?vBp.zy:vBp.xy;gUv=bu*gsc(ly);
 if(ly>.5){
@@ -159,7 +163,11 @@ iblIrradiance=vec3(0.);{vec3 lt=texture2D(lightMap,vLightMapUv).rgb;lt=lt*lt*4.;
 function sade2(s,ground,lm,lay){s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 precision mediump sampler2DArray;uniform sampler2DArray tC;uniform vec3 uPaint;uniform float uNight,uLm,uWet;flat varying vec4 vK;varying vec3 vBp,vBn,vPt;float gWet=0.,gLy=0.;
 float gsc(float l){return l<1.5?.25:l<2.5?.5:l<3.5?.1667:l<5.5?.3333:l<6.5?.3333:l<10.5?.5:l<11.5?.25:.5;}
-${NOISE}`).replace('#include <map_fragment>',`${lay}
+${NOISE}`).replace('#include <map_fragment>',`
+#if !defined(SEAOK)&&!defined(INSTP)
+${DENIZ_GLSL}
+#endif
+${lay}
 gLy=ly;vec3 an=abs(vBn);if(ly>.5){vec2 bu=an.y>an.x&&an.y>an.z?vBp.xz:an.x>an.z?vBp.zy:vBp.xy;vec3 tc=texture(tC,vec3(bu*gsc(ly),ly)).rgb;
 #ifdef GROUND
 float n1=vn(vBp.xz*.045),n2=vn(vBp.xz*.35);tc*=.78+.30*n1+.16*n2;if(gl<.5){float l=dot(tc,vec3(.3,.6,.1));tc=mix(vec3(l),tc,.35)*vec3(.94,.97,1.03)*.98+.004;}else if(gl<1.5)tc*=1.;else if(gl>4.5)tc=vec3(.34,.335,.32)*(.92+.30*n2);else tc*=1.;gWet=uWet*(gl<1.5?.5:.25)*(.4+n1);diffuseColor.rgb=tc*(1.-.48*gWet);

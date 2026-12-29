@@ -4,7 +4,7 @@ export const MET=[{ad:'Çekmeköy',x:505,z:783,ux:.9939,uz:.1101,w:38,d:12.6},{a
 export const yer=(o,a,d)=>({x:o.x+o.ux*a-o.uz*d,z:o.z+o.uz*a+o.ux*d});
 const cer=(o,s)=>(x,z)=>{const a=(x-o.x)*o.ux+(z-o.z)*o.uz,d=-(x-o.x)*o.uz+(z-o.z)*o.ux;return s(a,d)};
 export const AP={i:4402,x:313.4,z:-575.0,ux:.9863,uz:-.1652,W:10.85,D:12.1},KM={i:4403,x:324.7,z:-576.9,ux:.9864,uz:-.1644,W:12.17,D:12.1};
-function sil(D,f){for(const nm of['trees','lamps','cars']){const p=D[nm],o=p.map(()=>[]);for(let i=0;i<p[0].length/2;i++){if(f(p[0][i*2]/10,p[0][i*2+1]/10,nm))continue;o[0].push(p[0][i*2],p[0][i*2+1]);for(let k=1;k<p.length;k++)o[k].push(p[k][i])}for(let k=0;k<p.length;k++)p[k]=o[k]}}
+export function sil(D,f){for(const nm of['trees','lamps','cars']){const p=D[nm],o=p.map(()=>[]);for(let i=0;i<p[0].length/2;i++){if(f(p[0][i*2]/10,p[0][i*2+1]/10,nm))continue;o[0].push(p[0][i*2],p[0][i*2+1]);for(let k=1;k<p.length;k++)o[k].push(p[k][i])}for(let k=0;k<p.length;k++)p[k]=o[k]}}
 export function ozelHazir(D,uc){pasHazir(D,sil);doguHazir(D,sil);sanayiHazir(D,sil);santiyeHazir(D,sil);galeriHazir(D,sil);semtHazir(D,sil);bakHazir(D,sil);for(const o of[AP,KM]){const b=D.b[o.i];if(b)b.ozel=o}
   const M=MET.map(o=>cer(o,(a,d)=>Math.abs(a)<o.w/2+.6&&Math.abs(d)<o.d/2+.8)),E=[cer(AP,(a,d)=>a>-6&&a<24&&d>-1&&d<6.4)];
   sil(D,(x,z,n)=>M.some(f=>f(x,z))||E[0](x,z)&&n!=='lamps'||n==='cars'&&uc.some(u=>Math.hypot(u.x-x,u.z-z)<u.w/2+3.5));

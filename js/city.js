@@ -1,5 +1,5 @@
 // Çekmeköy: zemin, binalar, yakın detay, ağaç, lamba, park etmiş araçlar, çarpışma
-import {ozelHazir,ozelKur} from './ozel.js';import {doguYol,doguKur,DG} from './dogu.js';import {sanayiKur} from './sanayi.js';import {santiyeKur} from './santiye.js';import {galeriKur} from './galeri.js';import {semtKur} from './semt.js';import {kenarBina,kenarKur,uclar} from './kenar.js';import {cephe,CEP,TEK} from './dukkan.js';import * as THREE from 'three';
+import {ozelHazir,ozelKur,sil} from './ozel.js';import {sahilYol,sahilHazir,sahilKur} from './sahil.js';import {doguYol,doguKur,DG} from './dogu.js';import {sanayiKur} from './sanayi.js';import {santiyeKur} from './santiye.js';import {galeriKur} from './galeri.js';import {semtKur} from './semt.js';import {kenarBina,kenarKur,uclar} from './kenar.js';import {cephe,CEP,TEK} from './dukkan.js';import * as THREE from 'three';
 import {loadGlb} from './pak.js';import {HAF,SADE} from './hafif.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mahSet,evler,MPAL} from './mahalle.js';
@@ -90,7 +90,7 @@ function mosque(Rf,pts){let cx=0,cz=0,A=0;const n=pts.length;for(let i=0;i<n;i++
   if(A>90){const a=pts[0],l=Math.hypot(a[0]-cx,a[1]-cz),x=a[0]+(a[0]-cx)/l*1.2,z=a[1]+(a[1]-cz)/l*1.2;Rf.box(x,0,z,2.6,6,2.6,1,0,st,[6,0,220,0]);cyl(x,z,6,1.0,.86,15,st,[6,0,220,0]);cyl(x,z,21,1.5,1.5,.35,st,[6,0,220,0]);cyl(x,z,21.35,1.45,1.45,.9,st,[6,0,220,0]);cyl(x,z,22.2,.78,.74,3.6,st,[6,0,220,0]);cyl(x,z,25.8,.95,.02,5,le,[0,140,110,0]);city.solid.box(x,z,2.6,2.6,0,0,25)}}
 export async function loadCity(R,tick){
   const [BR,D,GR,PR,VN,VI]=await Promise.all([loadGlb('bar'),fetch('data/city.json').then(r=>r.json()),loadGlb('ground'),loadGlb('props'),loadGlb('venues'),fetch('data/venues.json').then(r=>r.json())]);tick&&tick();
-  city.D=D;mahSet(D);G.ext.value.set(D.hx,D.hz);doguYol(D);buildRoads(D);ozelHazir(D,uclar(D));kenarBina(D);city.root=new THREE.Group();city.R=R;
+  city.D=D;mahSet(D);G.ext.value.set(D.hx,D.hz);doguYol(D);sahilYol(D);buildRoads(D);ozelHazir(D,uclar(D));kenarBina(D);sahilHazir(D,sil);city.root=new THREE.Group();city.R=R;
   Object.assign(mats,{ground:worldMaterial({ground:true}),fac:facadeMaterial(),obj:worldMaterial(),car:worldMaterial({inst:true}),leaf:leafMaterial(),sign:new THREE.MeshStandardMaterial({map:TEX.sign,roughness:.5,emissiveMap:TEX.sign,emissive:'#ffffff',emissiveIntensity:.12}),glass:new THREE.MeshStandardMaterial({color:'#223038',roughness:.04,metalness:.2,transparent:true,opacity:.28,side:THREE.DoubleSide,envMapIntensity:1.6,depthWrite:false})});
   mats.obj.side=THREE.FrontSide;city.mats=mats;
   for(const m of PR.scene.children)city.props[m.name]={geo:m.geometry,sc:m.scale.x};
@@ -115,7 +115,7 @@ export async function loadCity(R,tick){
     for(const c of t.ca)c.id=city.solid.box(c[0],c[1],1.72,4.25,c[2],-.1,c[3]%4===3?1.8:1.35,3);
     for(const c of t.tr)city.solid.box(c[0],c[1],.26,.26,0,0,2.4,4);for(const c of t.la)c.ids=city.solid.box(c[0],c[1],.18,.18,0,0,4,4);
     t.g.visible=false;city.root.add(t.g);t.g.updateMatrixWorld(true)}
-  kenarKur(city,mats,Buf);ozelKur(city,mats,Buf);doguKur(city,mats,Buf,nearRoad,eskiY);sanayiKur(city,mats,Buf);santiyeKur(city,mats,Buf);galeriKur(city,mats,Buf);semtKur(city,mats,Buf);
+  kenarKur(city,mats,Buf);ozelKur(city,mats,Buf);doguKur(city,mats,Buf,nearRoad,eskiY);sanayiKur(city,mats,Buf);santiyeKur(city,mats,Buf);galeriKur(city,mats,Buf);semtKur(city,mats,Buf);sahilKur(city,mats,Buf,()=>worldMaterial({deniz:1}),DG.su&&DG.su.material.normalMap);
   marks();treeGeo();bolme();return city;
 }
 // haritaya yayılan tek parça örgüler 130 m karelere bölünür; görünmeyen kareler çizilmez
