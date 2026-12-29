@@ -6,7 +6,7 @@ import {city,groundY,nearRoad} from './city.js';
 import {Actor} from './chars.js';
 import {play,ctx,busOf} from './audio.js';
 import {net} from './net.js';
-import {EC,sevgi} from './ece.js';
+import {EC,ECS,sevgi} from './ece.js';
 import {EV,sahneOz,sahneVar,sahneSon} from './ev.js';
 import {box,rod} from './mangal.js';
 import {yerlestir,POZ} from './otur.js';
@@ -68,16 +68,16 @@ const S={
   sahne([{s:'Çakıl: Abi... arka kapıdan girdiler. Tuttum ama. Tuttum abi, değil mi?',a:N('us',1.2,.5,1.35),b:N('us',.55,.0,.85),k:H},{s:'Kadir: Tuttun oğlum. Tuttun. Konuşma şimdi.',a:N('us',.35,-1.25,.95),b:N('us',.2,-1.15,.95),k:KK},{s:'Çakıl: Anneme söylemeyin. Akşama sarma yapmıştı...',a:N('us',.25,-.45,.85),b:N('us',.05,-.6,.68),k:H},{s:'Çakıl: Üşüdüm be abi.'},{s:'Kadir: Çakıl... Çakıl! Bana bak lan! Bana bak!',a:N('us',.2,-1.15,.95),b:N('us',.0,-1.0,.98),k:KK},{s:' ',d:5,a:N('us',.5,-.4,1.5),b:N('us',.9,.4,2.35),k:V3(h.x,.3,h.z),k2:N('us',.0,-1.0,.2)}],{kisi:K,comel:1})},
  kostebek1(){const t=N('bar',4.42,-1.5),o=N('bar',1.7,-1.5);dur(o,Y('bar',1,0),.7);const V=city.ven.bar,il=N('bar',V.bar[0],V.bar[1]);
   sahne([{s:'Tarık: Çakıl için diyecek laf yok. Şu taburede oturur, hesabı hep yarına yazdırırdı.',a:N('bar',.9,-.3,1.65),b:N('bar',1.2,-.5,1.62),k:V3(t.x,1.42,t.z)},{s:'Tarık: Ben kimseyi satmam. Ama dün gece Cengo hesabını kapattı. Nakit.'},{s:'Tarık: Karaçam\'a üç bin borcu vardı, şimdi yok. Anladın sen.'},
-   {s:'İlayda: Az önce fırladı çıktı, bardağını bile bitirmedi. Arabası arka sokakta.',a:N('bar',4.0,-1.05,1.60),b:N('bar',3.85,-1.2,1.58),k:V3(il.x,1.42,il.z)},{s:'İlayda: Yetişirsin. ...Kendine dikkat et, tamam mı?'}],{son:()=>{EC.duz=0},kapa:()=>{EC.duz=0}});EC.duz=1},
+   {s:'İlayda: Az önce fırladı çıktı, bardağını bile bitirmedi. Arabası arka sokakta.',a:N('bar',4.0,-1.05,1.60),b:N('bar',3.85,-1.2,1.58),k:V3(il.x,1.42,il.z)},{s:'İlayda: Yetişirsin. ...Kendine dikkat et, tamam mı?'}],{son:()=>{ECS.ila.duz=0},kapa:()=>{ECS.ila.duz=0}});ECS.ila.duz=1},
  kostebek5(){const c=cgYer||{x:P.x+1,z:P.z,yaw:0},y0=groundY(c.x,c.z),p=V3(c.x,y0,c.z),a=c.yaw;const o={x:c.x+Math.sin(a)*1.5,z:c.z+Math.cos(a)*1.5};if(!P.inCar)dur(o,a+PI,.8);
   const C1=cek(p,a+.75,2.4,1.55),C2=cek(p,a+.55,2.0,1.45),C3=cek(p,a-.5,1.7,1.5);sahne([{s:'Cengo: Vurma abi! Vurma ne olur!',a:C1,b:C2,k:V3(c.x,y0+1.3,c.z)},{s:'Cengo: Üç bin liraydı borcum. Her gün kapıma geliyorlardı abi, anamın kapısına.'},{s:'Cengo: Arka kapıyı söyledim sadece. Çakıl orada olacak bilmiyordum, yemin ederim bilmiyordum!',a:C3,b:C3,k:V3(c.x,y0+1.45,c.z)},{s:'Cengo: Çocuk bana abi derdi lan... Ne dersen o. Git de, gideyim.',a:C2,b:C1,k:V3(c.x,y0+1.35,c.z)}],
    {secim:SV.cengo?null:[['Affet: "Çakıl\'ın anasına sen bakacaksın."',()=>cengoSec(1)],['Kov: "Bir daha bu mahallede görünme."',()=>cengoSec(2)]],kapa:()=>{if(!SV.cengo)cengoSec(1)},isik:isikV(cek(p,a+1.1,3.4,1.9),V3(c.x,y0+1.2,c.z),26),kisi:{cengo:{x:c.x,z:c.z,yaw:c.yaw}}})},
- kacirma3(){const e=EV.ila,ax=Math.atan2(e.kapi.x-e.x,e.kapi.z-e.z),i={x:e.kapi.x+Math.sin(ax)*.7,z:e.kapi.z+Math.cos(ax)*.7},o={x:e.kapi.x+Math.sin(ax)*2.1,z:e.kapi.z+Math.cos(ax)*2.1},y0=groundY(i.x,i.z);if(P.inCar)exitCar(true);if(!P.inCar)dur(o,ax+PI,.8);const b=EC.m;if(b){EC.m=1;EC.sb=null}EC.gizle=1;
-  const p=V3((i.x+o.x)/2,y0,(i.z+o.z)/2),C1=cek(p,ax+1.45,2.9,1.55),C2=cek(p,ax+1.2,2.3,1.5),C3=cek(V3(i.x,y0,i.z),ax+.5,1.55,1.55);const son=()=>{EC.gizle=0;if(b){EC.m=0;EC.sb=null}SV.ecet=Math.max(1,SV.ecet);SV.ece=Math.min(10,(SV.ece||0)+2);saveGame()};
+ kacirma3(){const e=EV.ila,ax=Math.atan2(e.kapi.x-e.x,e.kapi.z-e.z),i={x:e.kapi.x+Math.sin(ax)*.7,z:e.kapi.z+Math.cos(ax)*.7},o={x:e.kapi.x+Math.sin(ax)*2.1,z:e.kapi.z+Math.cos(ax)*2.1},y0=groundY(i.x,i.z);if(P.inCar)exitCar(true);if(!P.inCar)dur(o,ax+PI,.8);const b=EC.k==='ila'&&EC.m;if(EC.m){EC.m=b?1:0;EC.sb=null}ECS.ila.gizle=1;
+  const p=V3((i.x+o.x)/2,y0,(i.z+o.z)/2),C1=cek(p,ax+1.45,2.9,1.55),C2=cek(p,ax+1.2,2.3,1.5),C3=cek(V3(i.x,y0,i.z),ax+.5,1.55,1.55);const son=()=>{ECS.ila.gizle=0;if(b){EC.m=0;EC.sb=null}SV.ecet=Math.max(1,SV.ecet);SV.ece=Math.min(10,(SV.ece||0)+2);saveGame()};
   sahne([{s:'İlayda: Titremiyorum. Soğuktan bu.',a:C1,b:C2,k:V3(p.x,y0+1.25,p.z)},{s:'İlayda: Abim boksördü demiştim ya. Birine kafa attım. Burnu kırıldı galiba.'},{s:'İlayda: Geleceğini biliyordum. Yani... umuyordum.',a:C3,b:C3,k:V3(i.x,y0+1.48,i.z)},{s:'İlayda: Bitir şu işi. Ama geri gel. Limonata borcun var bana.'}],{kisi:{ila:{x:i.x,z:i.z,yaw:ax}},son,kapa:son,isik:isikV(cek(p,ax+.9,3.6,1.9),V3(i.x,y0+1.2,i.z),15)})},
- final(){const z=9.4,L=[['kadir',-.7],['ila',.55],['cemal',1.75],['tarik',-1.95],['rifat',3.0],['buse',-3.1]];if(affetti())L.push(['cengo',4.2]);const K={};for(const[k,x]of L){const p=N('us',x,z+Math.abs(x)*.10);K[k]={x:p.x,z:p.z,yaw:Y('us',-x*.10,1)}}const o=N('us',-1.9,z+2.0);if(P.inCar)exitCar(true);dur(o,Math.atan2(K.kadir.x-o.x,K.kadir.z-o.z),-.9);EC.gizle=1;
+ final(){const z=9.4,L=[['kadir',-.7],['ila',.55],['cemal',1.75],['tarik',-1.95],['rifat',3.0],['buse',-3.1]];if(affetti())L.push(['cengo',4.2]);const K={};for(const[k,x]of L){const p=N('us',x,z+Math.abs(x)*.10);K[k]={x:p.x,z:p.z,yaw:Y('us',-x*.10,1)}}const o=N('us',-1.9,z+2.0);if(P.inCar)exitCar(true);dur(o,Math.atan2(K.kadir.x-o.x,K.kadir.z-o.z),-.9);ECS.ila.gizle=1;
   const y0=groundY(o.x,o.z),y=q=>(q.y+=y0,q),kk=K.kadir,ii=K.ila,cc=K.cemal;const D=(q,h=1.5)=>V3(q.x,y0+h,q.z);let hv=0;const fis=()=>{if(!hv)return;hvai();setTimeout(fis,500+R()*600)};
-  const son=()=>{hv=0;EC.gizle=0;jenerik(0)};
+  const son=()=>{hv=0;ECS.ila.gizle=0;jenerik(0)};
   sahne([{s:'Kadir: Bitti mi?',a:y(N('us',1.0,z+3.0,1.7)),b:y(N('us',.5,z+2.5,1.62)),k:D(kk,1.45)},{s:'Kadir: Kazandık diyorlar. Ben saydım kardeşim, bir kişi eksiğiz.'},
    {s:'Usta Cemal: Dükkânım geri geldi. Senin arabanın tamiri ömür boyu benden. Yağını sen alırsın ama.',a:y(N('us',.9,z+1.9,1.6)),b:y(N('us',1.1,z+1.8,1.58)),k:D(cc)},
    {s:'Rıfat Amca: Kırk yıldır bu yollardayım. İlk defa akşam ezanından sonra kapılar açık.',a:y(N('us',2.2,z+2.2,1.55)),b:y(N('us',2.5,z+2.0,1.55)),k:D(K.rifat,1.4)},
@@ -139,7 +139,7 @@ let cb=14,ck=0;function yoldasLaf(dt){let y=0;for(const n of g.npcs.values())if(
 let ic=0,baba=0;
 export function stepHikaye(dt){const id=kimlik(),s=g.M?g.M.s:-1;telefonAdim(dt);mahalle(dt);gozcu(dt);yoldasLaf(dt);if(id==='kostebek')kz=g.time;
   if(id==='kostebek'&&s>=3&&!cgYer){const c=courier();if(c)cgYer={x:c.x+Math.cos(c.yaw)*1.75,z:c.z-Math.sin(c.yaw)*1.75,yaw:c.yaw+PI/2}}else if(id!=='kostebek')cgYer=null;
-  if(kayip()&&EC.m){EC.m=0;EC.sb=null}
+  if(kayip()&&EC.m&&EC.k==='ila'){EC.m=0;EC.sb=null}
   // Baba'nın son sözü
   let bs=0;for(const n of g.npcs.values())if(n.type==='boss'){bs=1;if(n.dead&&!baba){baba=1;if(Math.hypot(n.x-P.x,n.z-P.z)<40)ara('Karaçam Baba',['Bu sokaklar... kimsenin olmadı delikanlı.','Bir gün senin kapına da... biri gelir.'],{tel:0,b:.6})}}if(!bs)baba=0;
   const w=istenen(),c=g.gfx.cam.position;for(const k in KISI){const o=w[k];let a=A[k];const d=o?Math.hypot(o.x-c.x,o.z-c.z):99;if(!o||d>70){if(a){a.on=0;a.A.group.visible=false}continue}if(!a){const K=KISI[k],q=new Actor(K.m);if(K.t)q.tint(...K.t);g.gfx.scene.add(q.group);a=A[k]={A:q}}a.on=1;a.o=o;const G=a.A.group,y0=insideVen(o.x,o.z)?0:groundY(o.x,o.z);G.visible=true;a.A.setLod(d<12?0:1);

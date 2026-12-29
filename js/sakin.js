@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {g,P,SV,allP,spawn,rmNpc,navAt,payOne,ev,heat,MAH,insideVen} from './game.js';import {T,rmPed} from './trafik.js';import {city,nearRoad} from './city.js';import {MH,inMah} from './mahalle.js';import {Loop,play} from './audio.js';import {nearNode,net2,plan} from './surus.js';import {net} from './net.js';import {KEYN,S} from './settings.js';
 const R=Math.random,wrap=a=>{a=(a+Math.PI)%(2*Math.PI);return a<0?a+Math.PI:a-Math.PI};
 export const SK={ofke:0,sev:0,m:null,w:0,lp:null,son:0,bek:0};
-export const LOOK=[null,'gomlek','ceket','kasket','abla','lavuk'];
+export const LOOK=[null,'gomlek','ceket','kasket','abla','lavuk','genco'];
 const free=(x,z,r=.42)=>{let ok=true;city.solid.near(x,z,r+.1,w=>{if(w.y1<.3||w.y0>1.6)return;const L=(w.x1-w.x0)**2+(w.z1-w.z0)**2||1,t=Math.max(0,Math.min(1,((x-w.x0)*(w.x1-w.x0)+(z-w.z0)*(w.z1-w.z0))/L));if(Math.hypot(x-w.x0-(w.x1-w.x0)*t,z-w.z0-(w.z1-w.z0)*t)<r)ok=false});return ok};
 // meydan: ortaya en yakın geniş kaldırım
 function yerler(){const L=[];let b=null,bd=1e9;const pts=[];for(const r of city.roads){if(r.rk>1)continue;for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],c=r.pts[i],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l<2)continue;for(let d=2;d<l;d+=4.5){const t=d/l,x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t;if(!inMah(x,z,-6))continue;const dx=(c[0]-a[0])/l,dz=(c[1]-a[1])/l,w=(r.W[i-1]+(r.W[i]-r.W[i-1])*t)/2;for(const q of[1,-1]){const X=x-dz*q*(w+1.0),Z=z+dx*q*(w+1.0);if(free(X,Z))pts.push({x:X,z:Z,dx,dz,q,a:Math.atan2(dz*q,-dx*q)})}}}}

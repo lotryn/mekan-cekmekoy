@@ -1,5 +1,5 @@
 // Türkçe konuşmalar: cümleler data/ses.json'da, sesleri kişi başına data/v_*.mp3'te durur. Yazı her zaman altyazı olarak kalır.
-import {g,P,ev,insideVen} from './game.js';import {ctx,busOf,konumla} from './audio.js';import {city} from './city.js';import {EC} from './ece.js';import {T} from './trafik.js';import {SK} from './sakin.js';import {US} from './tamir.js';import {barKisi} from './bar.js';
+import {KUMT,g,P,ev,insideVen} from './game.js';import {ctx,busOf,konumla} from './audio.js';import {city} from './city.js';import {EC,ECS} from './ece.js';import {T} from './trafik.js';import {SK} from './sakin.js';import {US} from './tamir.js';import {barKisi} from './bar.js';
 const R=Math.random,D=(p,x=P.x,z=P.z)=>Math.hypot(p.x-x,p.z-z);let M=null,yk=0;const dosya={},hz=new Map(),kn={};
 const nor=t=>String(t).replace(/\*[^*]*\*\s*/g,'').replace(/\s+/g,' ').trim();
 async function yukle(){if(yk)return;yk=1;try{const r=await fetch('data/ses.json');if(!r.ok)return;const j=await r.json();const m={};for(const k in j.t)j.t[k].forEach((t,i)=>{const n=nor(t);if(n)m[n]??=[k,i]});M={v:j.v,m,t:j.t}}catch(e){}}
@@ -15,7 +15,7 @@ const yer=n=>{const p=typeof n.p==='function'?n.p():n.p;n.k.yer(p||null,n.max)};
 export const kes=k=>{const n=kn[k];if(n&&n.s)try{n.v.gain.setTargetAtTime(0,ctx().currentTime,.05);n.s.stop(ctx().currentTime+.2)}catch(e){}};
 export const konusuyor=k=>!!(kn[k]&&kn[k].s);
 // yazıdan sese: ekrana çıkan cümlenin kaydı varsa çalar
-const ilaYer=()=>EC.a&&EC.a.group.visible&&D(EC)<45?{x:EC.x,y:1.5,z:EC.z}:null;
+const ilaYer=()=>{const E=ECS.ila;return E.a&&E.a.group.visible&&D(E)<45?{x:E.x,y:1.5,z:E.z}:null};
 export function yaziSes(t,o={}){if(!M)return;const y=M.m[nor(t)]||M.m[nor(String(t).replace(/^[A-ZÇĞİÖŞÜ][\wçğıöşüÇĞİÖŞÜ ]{2,18}: /,''))];if(!y)return;const[k,i]=y;if(k==='avukat'&&i===0){soyle(k,R()<.7?1:2,{tel:1,kanal:'tel'});soyle(k,0,{tel:1,kanal:'tel',sonra:1});return}
   if(k==='ila'){const p=ilaYer();soyle(k,i,p&&!o.tel?{p:ilaYer}:{tel:1});if(p)ev('ses',k+'.'+i);return}
   const p=o.p||kisiYer(k);soyle(k,i,p?{p}:{tel:k==='cemal'||k==='kadir'?1:0});if(p)ev('ses',k+'.'+i)}
@@ -30,7 +30,7 @@ export const cekiciSes=k=>soyle('cemal',k?4:3,{tel:1,kanal:'tel',g:.9});
 const GR={gor:[0,4],ates:[4,3],sarj:[7,2],vur:[9,2],arka:[11,2],kayip:[13,2]};let son=-9,ps=-9,sv=-9,y0=0,k0=0,sk0=0,bn=0,nrm=0;
 const adam=(n,k,o)=>{const q=GR[k];soyle('a'+(1+n.id%3),q[0]+Math.floor(R()*q[1]),{p:()=>({x:n.x,y:1.6,z:n.z}),max:62,kanal:'adam'+n.id%2,...o});son=g.time};
 export function stepSes(dt){if(!yk&&ctx())yukle();if(!M)return;for(const k in kn){const n=kn[k];if(n.s&&n.p)yer(n)}const t=g.time;let yakin=null,yd=60;
-  for(const n of g.npcs.values()){const d=D(n);const b=n.type==='boss';if(n.team===1){if(d<58&&!n.veh){const bos=t-son;
+  for(const n of g.npcs.values()){const d=D(n);const b=n.type==='boss';if(n.team===1&&!KUMT(n)){if(d<58&&!n.veh){const bos=t-son;
         if(b){if(n.st&&!n.dead&&t-bn>(n.sb?9+R()*5:0)){soyle('baba',n.sb?1+(n.sb-1)%5:0,{p:()=>({x:n.x,y:1.6,z:n.z}),max:70});n.sb=(n.sb||0)+1;bn=t}}
         else if(n.dead&&!n.s_d){for(const m of g.npcs.values())if(m!==n&&m.team===1&&!m.dead&&m.type!=='boss'&&bos>1.6&&R()<.4&&Math.hypot(m.x-n.x,m.z-n.z)<16){adam(m,'arka');break}}
         else if(!n.dead){if(n.st&&!n.s_s&&bos>.9)adam(n,'gor');else if(!n.st&&n.s_s&&bos>4)adam(n,'kayip');else if(n.hp<(n.s_h??n.hp)-.5&&bos>1.4&&R()<.38)adam(n,'vur');else if(!!n.rf!==!!n.s_r&&n.s_s!==undefined&&bos>2.2&&R()<.5)adam(n,'sarj');else if(n.st&&n.shot!==n.s_a&&bos>5+R()*5&&R()<.3)adam(n,'ates')}}}

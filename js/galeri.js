@@ -8,7 +8,7 @@ export function galeriHazir(D,sil){sil(D,(x,z,n)=>x>400&&x<466&&z>-25&&z<40&&GL.
 const B0=[8.0,-9.3,18,6.2]; // ofis: a, d, genişlik, derinlik
 export function galeriKur(city,mats,Buf){const S=city.solid,root=new THREE.Group();city.root.add(root);let sd=5;const R=()=>{sd=Math.imul(sd^sd>>>13,0x5bd1e995)+77|0;return(sd>>>0)/4294967296};
   const B=new Buf(),F=kalem(B,GL),k=(a,d,w,dd,h,y=-.1)=>{const p=yer(GL,a,d);S.box(p.x,p.z,w,dd,GL.yaw,y,h,6)};
-  const BT=[11,0,205,0],BO=[0,40,130,0],DZ=[0,0,215,0],MT=[0,190,85,0],SV=[6,0,225,0],CM=[0,120,14,0],IS=[0,0,200,2],DK=[.05,.05,.055],AH=[8,0,150,0];
+  const BT=[11,0,205,0],BO=[0,40,130,0],DZ=[0,0,215,0],MT=[0,108,85,0],SV=[6,0,225,0],CM=[0,108,14,0],IS=[0,0,200,2],DK=[.05,.05,.055],AH=[8,0,150,0];
   // zemin: açık beton karolar, park çizgileri, rampa
   for(let i=0;i<20;i++)for(let j=0;j<13;j++){const a=-20+i*2,d=-13+j*2,v=.66+R()*.06;F.q([[a,.02,d+2],[a+2,.02,d+2],[a+2,.02,d],[a,.02,d]],[0,1,0],[v,v*.99,v*.965],BT)}
   F.q([[-3.6,.021,15.6],[3.6,.021,15.6],[3.6,.021,13],[-3.6,.021,13]],[0,1,0],[.52,.52,.52],BT);

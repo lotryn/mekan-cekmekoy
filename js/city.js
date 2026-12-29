@@ -1,5 +1,5 @@
 // Çekmeköy: zemin, binalar, yakın detay, ağaç, lamba, park etmiş araçlar, çarpışma
-import {ozelHazir,ozelKur} from './ozel.js';import {doguYol,doguKur,DG} from './dogu.js';import {sanayiKur} from './sanayi.js';import {santiyeKur} from './santiye.js';import {galeriKur} from './galeri.js';import {kenarBina,kenarKur,uclar} from './kenar.js';import {cephe,CEP,TEK} from './dukkan.js';import * as THREE from 'three';
+import {ozelHazir,ozelKur} from './ozel.js';import {doguYol,doguKur,DG} from './dogu.js';import {sanayiKur} from './sanayi.js';import {santiyeKur} from './santiye.js';import {galeriKur} from './galeri.js';import {semtKur} from './semt.js';import {kenarBina,kenarKur,uclar} from './kenar.js';import {cephe,CEP,TEK} from './dukkan.js';import * as THREE from 'three';
 import {loadGlb} from './pak.js';import {HAF,SADE} from './hafif.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mahSet,evler,MPAL} from './mahalle.js';
@@ -115,7 +115,7 @@ export async function loadCity(R,tick){
     for(const c of t.ca)c.id=city.solid.box(c[0],c[1],1.72,4.25,c[2],-.1,c[3]%4===3?1.8:1.35,3);
     for(const c of t.tr)city.solid.box(c[0],c[1],.26,.26,0,0,2.4,4);for(const c of t.la)c.ids=city.solid.box(c[0],c[1],.18,.18,0,0,4,4);
     t.g.visible=false;city.root.add(t.g);t.g.updateMatrixWorld(true)}
-  kenarKur(city,mats,Buf);ozelKur(city,mats,Buf);doguKur(city,mats,Buf,nearRoad,eskiY);sanayiKur(city,mats,Buf);santiyeKur(city,mats,Buf);galeriKur(city,mats,Buf);
+  kenarKur(city,mats,Buf);ozelKur(city,mats,Buf);doguKur(city,mats,Buf,nearRoad,eskiY);sanayiKur(city,mats,Buf);santiyeKur(city,mats,Buf);galeriKur(city,mats,Buf);semtKur(city,mats,Buf);
   marks();treeGeo();bolme();return city;
 }
 // haritaya yayılan tek parça örgüler 130 m karelere bölünür; görünmeyen kareler çizilmez

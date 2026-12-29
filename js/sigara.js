@@ -1,6 +1,6 @@
 // Büfe ve sigara: paket al, yak, nefes çek; duman herkesin ekranında çıkar
 import * as THREE from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {g,P,SV,ev,equip,saveGame,insideVen} from './game.js';import {city,groundY,nearRoad} from './city.js';import {box,rod,MG,evde} from './mangal.js';import {Actor} from './chars.js';import {play} from './audio.js';import {S,KEYN} from './settings.js';import {kimler} from './otur.js';
+import {g,P,SV,ev,equip,saveGame,insideVen} from './game.js';import {city,groundY,nearRoad} from './city.js';import {box,rod,MG,evde} from './mangal.js';import {Actor} from './chars.js';import {KIZ} from './kizlar.js';import {EC} from './ece.js';import {play} from './audio.js';import {S,KEYN} from './settings.js';import {kimler} from './otur.js';
 const R=Math.random,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export const PAKET=90,DAL=20,EN=100;const OMUR=95;
 // ---------- dal modeli: filtre 0'da, uç +Z yönünde
@@ -18,7 +18,7 @@ export function nefes(){const q=P.sg;if(!q||q.c!=null&&!hal(q).son)return;cekis(
 function at(){const q=P.sg;P.sg=null;if(!q)return;const s=Math.sin(P.yaw),k=Math.cos(P.yaw),x=P.x+s*.5-k*.2,z=P.z+k*.5+s*.2,y=groundY(P.x,P.z)+1.1;if(!P.inCar)for(let i=0;i<7;i++)g.fx.p(x+s*.4,y-1.02,z+k*.4,(R()-.5)*1.2,.4+R(),(R()-.5)*1.2,.010,.004,7,2.6,.5,1,.25+R()*.3,1,9,.6);play('slide',{g:.12,r:1.8})}
 export const sgPaket=d=>{const q=P.sg;if(q)d.sg=[q.n,q.m,Math.round(q.l)]};
 export function sgOku(r,d){const a=d.sg;if(!Array.isArray(a)||!a.every(v=>isFinite(+v))){r.sg=null;return}const n=+a[0];if(!r.sg)r.sg={n:-1,m:1,l:OMUR,c:null};const q=r.sg;if(q.n!==n){cekis(q,q.n===-1&&n===1);q.n=n}q.m=a[1]===2?2:1;q.l=cl(+a[2]||0,0,OMUR)}
-export function sigaraVer(o){if(evde('sigara')<1)return;SV.dolap.sigara--;saveGame();play('slide',{g:.3,r:1.4});if(o.id){ev('sgv',o.id,1);g.ui.note(o.ad+' adlı arkadaşına sigara uzattın')}else{SV.dolap.sigara++;g.ui.note('İlayda: Ben almayayım, sen iç.')}}
+export function sigaraVer(o){if(evde('sigara')<1)return;SV.dolap.sigara--;saveGame();play('slide',{g:.3,r:1.4});if(o.id){ev('sgv',o.id,1);g.ui.note(o.ad+' adlı arkadaşına sigara uzattın')}else{SV.dolap.sigara++;g.ui.note(KIZ[EC.k].ad+': Ben almayayım, sen iç.')}}
 export function sgvEv(r){SV.dolap.sigara=Math.min(EN,evde('sigara')+1);saveGame();g.ui.note(r.name+' sana sigara uzattı · '+KEYN(S.keys.sigara)+': yak')}
 // ---------- duman ve parçaların yeri
 const a0=V(),a1=V(),a2=V(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(),ON=V(0,0,1);
