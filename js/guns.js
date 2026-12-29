@@ -5,22 +5,22 @@ import {clamp,lerp,ss} from './chars.js';
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 // cls, sınıf · dmg, hasar · rpm, atış hızı · mag, şarjör · auto, otomatik · spr, yayılma · kick, geri tepme · ads, nişan mesafesi · z, yakınlaştırma
 export const GUNS={
- COLT:{name:'Colt 1911',tr:'Emektar tabanca',cls:'pistol',price:0,dmg:30,rpm:330,mag:8,spr:.018,kick:1.0,sight:.0526,ads:.40,z:1.25,rng:60,snd:'p2'},
- G34:{name:'G34',tr:'Hafif ve hızlı 9mm',cls:'pistol',price:1500,dmg:26,rpm:430,mag:17,spr:.013,kick:.75,sight:.0535,ads:.42,z:1.25,rng:65,snd:'p1'},
- P30L:{name:'P30L',tr:'Dengeli, uzun namlulu',cls:'pistol',price:3000,dmg:32,rpm:400,mag:15,spr:.011,kick:.85,sight:.0449,ads:.42,z:1.3,rng:70,snd:'p1'},
- JW2011:{name:'Combat Master',tr:'Yarış ayarlı 2011',cls:'pistol',price:6500,dmg:36,rpm:480,mag:21,spr:.008,kick:.7,sight:.0466,ads:.42,z:1.35,rng:80,snd:'p2'},
- JWPITVIPER:{name:'Pit Viper',tr:'Seri atan canavar',cls:'pistol',price:11000,dmg:34,rpm:780,mag:21,auto:1,spr:.012,kick:.8,sight:.0466,ads:.42,z:1.3,rng:70,snd:'p2'},
- GLK:{name:'Glock 17',tr:'Şaşmaz, 17 mermilik iş gören',cls:'pistol',price:2200,dmg:28,rpm:450,mag:17,spr:.0125,kick:.72,sight:.0405,ads:.40,z:1.27,rng:66,snd:'p1'},
- UZI:{name:'Uzi',tr:'Tek elle bile sıkılan makineli',cls:'pistol',price:7500,dmg:19,rpm:950,mag:32,auto:1,spr:.021,kick:.55,sight:.0965,ads:.42,z:1.2,rng:60,snd:'p1'},
- UZIA:{name:'Altın Uzi',tr:'Altın kaplama, saniyede 18 mermi',cls:'pistol',price:24000,dmg:22,rpm:1080,mag:32,auto:1,spr:.018,kick:.55,sight:.066,ads:.42,z:1.2,rng:64,snd:'p2'},
- M4:{name:'M4 Pompalı',tr:'12 kalibre, dibinde dur',cls:'rifle',price:8000,dmg:15,pel:9,rpm:190,mag:7,shell:1,spr:.045,kick:2.1,sight:.080,ads:.30,z:1.2,rng:32,snd:'sg'},
- AK47:{name:'AK-47',tr:'Ağır vuruş, sert teper',cls:'rifle',price:12000,dmg:36,rpm:600,mag:30,auto:1,spr:.017,kick:1.25,sight:.0968,ads:.30,z:1.35,rng:120,snd:'r2'},
- SG:{name:'Kısa Çifte',tr:'İki namlu, iki fişek, dibinde biter',cls:'rifle',price:6000,dmg:18,pel:11,rpm:170,mag:2,shell:1,kir:1,spr:.060,kick:2.7,sight:.073,ads:.30,z:1.15,rng:34,snd:'sg'},
- KEL:{name:'Sarı Keleş',tr:'Dipçiksiz kısa Kalaşnikof. Çok seri atar, tek mermisi hafif',cls:'rifle',price:15000,dmg:26,rpm:900,mag:30,auto:1,spr:.0205,kick:.95,sight:.0905,ads:.32,z:1.3,rng:100,snd:'r2'},
- M4A:{name:'M4',tr:'Hızlı, isabetli, temiz nişangâh',cls:'rifle',price:21000,dmg:31,rpm:790,mag:30,auto:1,spr:.0095,kick:.78,sight:.1000,ads:.30,z:1.45,rng:135,snd:'r1'},
- FPS230:{name:'Karabina 230',tr:'Dengeli saldırı tüfeği',cls:'rifle',price:17000,dmg:30,rpm:720,mag:30,auto:1,spr:.011,kick:.85,sight:.1445,ads:.30,z:1.45,rng:130,snd:'r1'},
- TR1:{name:'TR-1 Dürbünlü',tr:'Uzaktan tek tek indir',cls:'rifle',price:26000,dmg:62,rpm:300,mag:20,spr:.004,kick:1.4,sight:.0905,ads:.26,z:3.2,scope:1,rng:260,snd:'r2'},
- AWP:{name:'AWP',tr:'Tek mermi, tek adam. Her atıştan sonra kolu çekilir',cls:'rifle',price:42000,dmg:150,rpm:46,mag:5,spr:.0022,kick:2.6,sight:.0756,ads:.34,z:5,scope:1,kur:1,rng:640,snd:'awp'},
+ COLT:{name:'Colt 1911',tr:'Emektar tabanca',cls:'pistol',price:8000,dmg:30,rpm:330,mag:8,spr:.018,kick:1.0,sight:.0526,ads:.40,z:1.25,rng:60,snd:'p2'},
+ G34:{name:'G34',tr:'Hafif ve hızlı 9mm',cls:'pistol',price:25000,dmg:26,rpm:430,mag:17,spr:.013,kick:.75,sight:.0535,ads:.42,z:1.25,rng:65,snd:'p1'},
+ P30L:{name:'P30L',tr:'Dengeli, uzun namlulu',cls:'pistol',price:48000,dmg:32,rpm:400,mag:15,spr:.011,kick:.85,sight:.0449,ads:.42,z:1.3,rng:70,snd:'p1'},
+ JW2011:{name:'Combat Master',tr:'Yarış ayarlı 2011',cls:'pistol',price:95000,dmg:36,rpm:480,mag:21,spr:.008,kick:.7,sight:.0466,ads:.42,z:1.35,rng:80,snd:'p2'},
+ JWPITVIPER:{name:'Pit Viper',tr:'Seri atan canavar',cls:'pistol',price:160000,dmg:34,rpm:780,mag:21,auto:1,spr:.012,kick:.8,sight:.0466,ads:.42,z:1.3,rng:70,snd:'p2'},
+ GLK:{name:'Glock 17',tr:'Şaşmaz, 17 mermilik iş gören',cls:'pistol',price:35000,dmg:28,rpm:450,mag:17,spr:.0125,kick:.72,sight:.0405,ads:.40,z:1.27,rng:66,snd:'p1'},
+ UZI:{name:'Uzi',tr:'Tek elle bile sıkılan makineli',cls:'pistol',price:120000,dmg:19,rpm:950,mag:32,auto:1,spr:.021,kick:.55,sight:.0965,ads:.42,z:1.2,rng:60,snd:'p1'},
+ UZIA:{name:'Altın Uzi',tr:'Altın kaplama, saniyede 18 mermi',cls:'pistol',price:380000,dmg:22,rpm:1080,mag:32,auto:1,spr:.018,kick:.55,sight:.066,ads:.42,z:1.2,rng:64,snd:'p2'},
+ M4:{name:'M4 Pompalı',tr:'12 kalibre, dibinde dur',cls:'rifle',price:110000,dmg:15,pel:9,rpm:190,mag:7,shell:1,spr:.045,kick:2.1,sight:.080,ads:.30,z:1.2,rng:32,snd:'sg'},
+ AK47:{name:'AK-47',tr:'Ağır vuruş, sert teper',cls:'rifle',price:190000,dmg:36,rpm:600,mag:30,auto:1,spr:.017,kick:1.25,sight:.0968,ads:.30,z:1.35,rng:120,snd:'r2'},
+ SG:{name:'Kısa Çifte',tr:'İki namlu, iki fişek, dibinde biter',cls:'rifle',price:75000,dmg:18,pel:11,rpm:170,mag:2,shell:1,kir:1,spr:.060,kick:2.7,sight:.073,ads:.30,z:1.15,rng:34,snd:'sg'},
+ KEL:{name:'Sarı Keleş',tr:'Dipçiksiz kısa Kalaşnikof. Çok seri atar, tek mermisi hafif',cls:'rifle',price:230000,dmg:26,rpm:900,mag:30,auto:1,spr:.0205,kick:.95,sight:.0905,ads:.32,z:1.3,rng:100,snd:'r2'},
+ M4A:{name:'M4',tr:'Hızlı, isabetli, temiz nişangâh',cls:'rifle',price:340000,dmg:31,rpm:790,mag:30,auto:1,spr:.0095,kick:.78,sight:.1000,ads:.30,z:1.45,rng:135,snd:'r1'},
+ FPS230:{name:'Karabina 230',tr:'Dengeli saldırı tüfeği',cls:'rifle',price:270000,dmg:30,rpm:720,mag:30,auto:1,spr:.011,kick:.85,sight:.1445,ads:.30,z:1.45,rng:130,snd:'r1'},
+ TR1:{name:'TR-1 Dürbünlü',tr:'Uzaktan tek tek indir',cls:'rifle',price:420000,dmg:62,rpm:300,mag:20,spr:.004,kick:1.4,sight:.0905,ads:.26,z:3.2,scope:1,rng:260,snd:'r2'},
+ AWP:{name:'AWP',tr:'Tek mermi, tek adam. Her atıştan sonra kolu çekilir',cls:'rifle',price:650000,dmg:150,rpm:46,mag:5,spr:.0022,kick:2.6,sight:.0756,ads:.34,z:5,scope:1,kur:1,rng:640,snd:'awp'},
 };
 export const ORDER=Object.keys(GUNS);
 // yumruk: listelerde görünmez, yalnız kavgacı mahalleli kullanır

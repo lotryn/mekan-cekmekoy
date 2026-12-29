@@ -5,15 +5,15 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c),PI=Math.
 export const CK=['yigit','poyraz','zipkin','emektar','pera','kara','ates','sultan','boran'];
 // guc: çekiş ivmesi (m/s²), hiz: azami (m/s), tut: yol tutuş, mas: ağırlık katsayısı, can: dayanıklılık, cek: çekiş (0 arka, 1 ön)
 export const CARS={
- yigit:{name:"Yiğit 1600",tr:"Köşeli 80'ler sedanı. Sağlam, dengeli",price:0,guc:7.2,hiz:33,tut:0.96,mas:1.0,can:420,cek:0,pl:'34 YGT 131'},
- poyraz:{name:'Poyraz SLX',tr:"Basık 90'lar sedanı. Sokağın kralı",price:7500,guc:8.2,hiz:38,tut:1.0,mas:1.0,can:440,cek:0,pl:'34 PYR 034'},
- zipkin:{name:'Zıpkın 1.4',tr:'Küçük hatchback. Hafif, virajı sever',price:5500,guc:7.8,hiz:35,tut:1.08,mas:.82,can:340,cek:1,pl:'34 ZPK 206'},
- emektar:{name:'Emektar',tr:'Panelvan. Ağır ama zor durur, zor batar',price:4200,guc:5.8,hiz:29,tut:0.9,mas:1.35,can:700,cek:0,pl:'34 EMK 58'},
- pera:{name:'Pera 1.2',tr:'Yeni küçük hatchback. Seri, az yer kaplar',price:9500,guc:8.4,hiz:39,tut:1.12,mas:.88,can:380,cek:1,pl:'34 PER 212',yeni:1},
- kara:{name:'Karayel 2.0',tr:'Siyah büyük sedan. Sessiz, hızlı, ağır başlı',price:16500,guc:9.4,hiz:46,tut:1.10,mas:1.08,can:500,cek:1,pl:'34 KRY 34',yeni:1},
- ates:{name:'Ateş GT',tr:'Yarış arabası. Pistin kralı, sokakta kırılgan',price:32000,guc:13.2,hiz:56,tut:1.42,mas:.95,can:330,cek:0,pl:'34 ATS 07',yeni:1},
- sultan:{name:'Sultan 6.0',tr:'Uzun şasi makam aracı. Çakar tam buna göre',price:48000,guc:10.6,hiz:52,tut:1.08,mas:1.45,can:900,cek:0,pl:'34 SLT 01',yeni:1},
- boran:{name:'Boran RS',tr:'En iyi yol tutuş. En çok parça da buna takılır',price:22000,guc:12.8,hiz:54,tut:1.62,mas:1.0,can:520,cek:0,pl:'34 BRN 34',yeni:1,tam:1},
+ yigit:{name:"Yiğit 1600",tr:"Köşeli 80'ler sedanı. Sağlam, dengeli",price:140000,guc:7.2,hiz:33,tut:0.96,mas:1.0,can:420,cek:0,pl:'34 YGT 131'},
+ poyraz:{name:'Poyraz SLX',tr:"Basık 90'lar sedanı. Sokağın kralı",price:340000,guc:8.2,hiz:38,tut:1.0,mas:1.0,can:440,cek:0,pl:'34 PYR 034'},
+ zipkin:{name:'Zıpkın 1.4',tr:'Küçük hatchback. Hafif, virajı sever',price:265000,guc:7.8,hiz:35,tut:1.08,mas:.82,can:340,cek:1,pl:'34 ZPK 206'},
+ emektar:{name:'Emektar',tr:'Panelvan. Ağır ama zor durur, zor batar',price:185000,guc:5.8,hiz:29,tut:0.9,mas:1.35,can:700,cek:0,pl:'34 EMK 58'},
+ pera:{name:'Pera 1.2',tr:'Yeni küçük hatchback. Seri, az yer kaplar',price:560000,guc:8.4,hiz:39,tut:1.12,mas:.88,can:380,cek:1,pl:'34 PER 212',yeni:1},
+ kara:{name:'Karayel 2.0',tr:'Siyah büyük sedan. Sessiz, hızlı, ağır başlı',price:980000,guc:9.4,hiz:46,tut:1.10,mas:1.08,can:500,cek:1,pl:'34 KRY 34',yeni:1},
+ ates:{name:'Ateş GT',tr:'Yarış arabası. Pistin kralı, sokakta kırılgan',price:2900000,guc:13.2,hiz:56,tut:1.42,mas:.95,can:330,cek:0,pl:'34 ATS 07',yeni:1},
+ sultan:{name:'Sultan 6.0',tr:'Uzun şasi makam aracı. Çakar tam buna göre',price:4500000,guc:10.6,hiz:52,tut:1.08,mas:1.45,can:900,cek:0,pl:'34 SLT 01',yeni:1},
+ boran:{name:'Boran RS',tr:'En iyi yol tutuş. En çok parça da buna takılır',price:1350000,guc:12.8,hiz:54,tut:1.62,mas:1.0,can:520,cek:0,pl:'34 BRN 34',yeni:1,tam:1},
 };
 export const RENK=[['#d8d4c6','Kırık beyaz'],['#7c0b0f','Bordo'],['#0b0c0f','Siyah'],['#0f2c63','Lacivert'],['#b7bcc2','Gümüş'],['#c06a08','Turuncu'],['#1d4a2c','Yeşil'],['#6d8fae','Buz mavisi'],['#d6b400','Sarı'],['#4a1a5e','Mor']];
 export const JANT=['Sac jant','Beş kollu','Derin çanak','Petek'],FILM=['Camlar açık','Hafif film','Koyu film','Simsiyah'],EGZ=['Orijinal','Açık egzoz','Abart'],NEON=[['','Kapalı'],['#2a6bff','Mavi'],['#ff2436','Kırmızı'],['#29ff6a','Yeşil'],['#b03cff','Mor'],['#ffb21e','Amber']],BAS=['Orijinal','Hafif basık','Basık','Yere yapışık'],MOTOR=['Orijinal','Kam mili','Turbo','Full çip'];
@@ -141,6 +141,7 @@ export class Car{
   birak(){this.root.traverse(o=>{const g=o.geometry;if(g&&g.type!=='BufferGeometry')g.dispose()});for(const o of[this.gos&&this.gos.children[0],this.rd])if(o&&o.material)o.material.dispose()}
   lights(on,brake){const B=base();this.far.material=this.farM(on);this.stp.material=brake?B.stpY:B.stp;if(this.pk)for(const t in this.pk)for(const q of this.pk[t].L)if(q.e==='f')q.material=this.far.material;else if(q.e==='s')q.material=this.stp.material}
   // st: direksiyon (-1..1), v: hız, rpm: devir, ax/az: yanal/boyuna ivme
+  lastik(m){if(m!==(this.ltm||0)){this.ltm=m;for(let i=0;i<4;i++){const p=this.w[i],f=m>>i&1;p.position.y=this.i.r-(f?.055:0);p.scale.set(f?1.08:1,f?.83:1,1)}}if(m){const b=this.b,s=(m&1?1:0)-(m&2?1:0)+(m&4?1:0)-(m&8?1:0),n=(m&1?1:0)+(m&2?1:0)-(m&4?1:0)-(m&8?1:0);b.rotation.z-=s*.020;b.rotation.x+=n*.012;b.position.y-=.018}}
   tick(dt,{st=0,v=0,rpm=900,ax=0,az=0,brk=0,on=0,slip=0}={}){const D2=(a,b,k)=>a+(b-a)*(1-Math.exp(-k*dt));const m=this.o,sf=m.b?.6:1;this.pit=D2(this.pit,Math.max(-.045,Math.min(.05,-az*.0052*sf)),7);this.rol=D2(this.rol,Math.max(-.075,Math.min(.075,ax*.0068*sf)),7);const jt=Math.min(1,Math.abs(v)/20)*.0022*Math.sin(this.sp*2.1);this.b.position.y=-this.low+jt;this.b.rotation.set(this.pit,0,this.rol);
     this.sp+=v*dt/this.i.r;for(const p of this.w){p.rotation.y=p.f?st*.58:0;p.m.rotation.x=(p.x<0?-1:1)*(p.f||!slip?this.sp:this.sp*1.0)}
     this.dir.rotation.z=st*2.35;if(on!==this.lon||brk!==this.lbr){this.lon=on;this.lbr=brk;this.lights(on,brk)}if(this.l)return;const nd=(i,t)=>{this.nd[i].rotation.z=(220-260*Math.max(0,Math.min(1,t)))*PI/180};nd(0,Math.abs(v)*3.6/(CARS[this.k].yeni?270:180));nd(1,rpm/8000);nd(2,.62);nd(3,.48);

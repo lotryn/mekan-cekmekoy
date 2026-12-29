@@ -52,9 +52,9 @@ function sahne(L,o={}){sus();const sur=L.map(q=>q.d||Math.max(2.4,1.0+q.s.length
 const konusan=()=>{const e=document.getElementById('shs');const t=e?e.textContent:'';for(const k in KISI)if(t.startsWith(KISI[k].ad+':'))return k;return null};
 export const sahneBitti=()=>!sahneVar();
 // ---- seçim: Cengo
-function cengoSec(k,uzak){if(SV.cengo&&uzak)return;SV.cengo=k;saveGame();if(!uzak)ev('hsec',k);if(k===2){SV.money+=1500;play('cash',{g:.6});g.ui.note('Cengo mahalleyi terk etti. Bıraktığı para: +1.500 ₺')}else g.ui.note('Cengo\'yu affettin. Bunu unutmayacak')}
+function cengoSec(k,uzak){if(SV.cengo&&uzak)return;SV.cengo=k;saveGame();if(!uzak)ev('hsec',k);if(k===2){SV.money+=10000;play('cash',{g:.6});g.ui.note('Cengo mahalleyi terk etti. Bıraktığı para: +10.000 ₺')}else g.ui.note('Cengo\'yu affettin. Bunu unutmayacak')}
 let kz=-99;export const cengoVarsay=()=>{if(!SV.cengo)cengoSec(1)};
-export function hikEv(t,a){if(t==='hsec'&&(a===1||a===2)&&(kimlik()==='kostebek'||g.time-kz<25)&&SV.cengo!==a){SV.cengo=a;saveGame();if(a===2)SV.money+=1500;if(sahneVar())sahneSon(1);g.ui.note(a===1?'Arkadaşın Cengo\'yu affetti':'Arkadaşın Cengo\'yu kovdu: +1.500 ₺')}}
+export function hikEv(t,a){if(t==='hsec'&&(a===1||a===2)&&(kimlik()==='kostebek'||g.time-kz<25)&&SV.cengo!==a){SV.cengo=a;saveGame();if(a===2)SV.money+=10000;if(sahneVar())sahneSon(1);g.ui.note(a===1?'Arkadaşın Cengo\'yu affetti':'Arkadaşın Cengo\'yu kovdu: +10.000 ₺')}}
 // gece dışarıda yüzleri gösteren ışık
 const isikV=(c,k,i=95)=>g.gfx.gece>.3?{x:c.x,y:c.y+1.0,z:c.z,tx:k.x,ty:k.y-.2,tz:k.z,i}:null;
 // ---- sahneler
@@ -127,8 +127,8 @@ const CL=['Abi ben korkmuyorum da dizim korkuyor.','Motoru bana sürdürsene. Ta
 let kl=0;const cl={k:0};const sirayla=(L,o)=>L[o.k++%L.length];
 export const hikKisi=k=>{if(k!=='kadir'&&k!=='cakil')return null;const a=A[k];return{ad:KISI[k].ad,alt:k==='kadir'?'On yıllık dostun':'Manavın oğlu, 22 yaşında',p:a&&a.o?{x:a.o.x,y:1.5,z:a.o.z}:null}};
 export function hikSoz(k,n){if(n==='bay')return null;if(k==='cakil')return{t:sirayla(CL,cl),s:[['Başka?','ilk'],['Hadi işimize bakalım','bay']]};
-  const M=[['Sırada ne var?','ilk'],['Mahalleye para dağıt, 1.000 ₺','ver'],['Mahalle ne diyor bize?','say'],...(g.prog>no('savunma')?[['Çakıl\'ı özledim','cak']]:[]),['Eyvallah','bay']];
-  if(n==='ver'){if(SV.money<1000)return{t:'Sende de yokmuş kardeşim. Önce bir iş bitirelim.',s:M};if((SV.say|0)>=100)return{t:'Mahallede borcu olan kalmadı. Kendine harca biraz.',s:M};return{t:sec(['Bakkaldaki veresiye defterini kapattım. Adını söylemedim, bildiler.','Fatma teyzenin elektriğini açtırdım. Dua etti sana.','Üç çocuğun okul parası çıktı. Gerisi boş kardeşim.','Çakıl\'ın anasına da ayırdım biraz.'].slice(0,g.prog>no('savunma')?4:3)),s:M,f:()=>{SV.money-=1000;play('cash',{g:.5});saygi(8);g.ui.note('Mahallenin saygısı: '+SV.say+' / 100')}}}
+  const M=[['Sırada ne var?','ilk'],['Mahalleye para dağıt, 5.000 ₺','ver'],['Mahalle ne diyor bize?','say'],...(g.prog>no('savunma')?[['Çakıl\'ı özledim','cak']]:[]),['Eyvallah','bay']];
+  if(n==='ver'){if(SV.money<5000)return{t:'Sende de yokmuş kardeşim. Önce bir iş bitirelim.',s:M};if((SV.say|0)>=100)return{t:'Mahallede borcu olan kalmadı. Kendine harca biraz.',s:M};return{t:sec(['Bakkaldaki veresiye defterini kapattım. Adını söylemedim, bildiler.','Fatma teyzenin elektriğini açtırdım. Dua etti sana.','Üç çocuğun okul parası çıktı. Gerisi boş kardeşim.','Çakıl\'ın anasına da ayırdım biraz.'].slice(0,g.prog>no('savunma')?4:3)),s:M,f:()=>{SV.money-=5000;play('cash',{g:.5});saygi(8);g.ui.note('Mahallenin saygısı: '+SV.say+' / 100')}}}
   if(n==='say'){const y=SV.say|0;return{t:y<15?'Daha çekiniyorlar. Perdeyi aralayıp bakıyorlar sadece.':y<30?'Selam vermeye başladılar. Az kaldı, güvenecekler.':y<70?'Kapılarını açıyorlar artık. Polis sorsa kimse seni görmedi.':'Bu mahallede sırtın yere gelmez. Çocuklar damlarda nöbet tutuyor.',s:M}}
   if(n==='cak')return{t:['Her sabah çayı iki bardak koyuyorum hâlâ. Alışamadım.','Anası akşamları kapıyı açık bırakıyormuş. Bir şey diyemedim.','O olsa şimdi bir laf sokar, hepimizi güldürürdü.'][kl++%3],s:M};
   return{t:KL(),s:M}}

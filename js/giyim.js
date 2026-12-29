@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {SV,saveGame} from './game.js';
 export const RNK=[[null,'Orijinal'],['#111214','Siyah'],['#e9e7e0','Beyaz'],['#7d1218','Bordo'],['#14306e','Lacivert'],['#2c5135','Yeşil'],['#6f7479','Gri'],['#c98a1b','Hardal'],['#c2491c','Turuncu'],['#5b2d73','Mor'],['#7a5a3a','Kahve'],['#9fc0d8','Buz mavisi']];
 export const SAC=[[null,'Orijinal'],['#15110f','Siyah'],['#4a2d1a','Kahve'],['#b98a45','Kumral'],['#d9d2c4','Platin'],['#8c2a16','Kızıl'],['#2b4f9c','Mavi'],['#a8326b','Pembe']];
-export const GOZ=[['Yok',0],['Siyah gözlük',250],['Damla gözlük',400],['Numaralı gözlük',150]],ZIN=[['Yok',0],['Gümüş zincir',600],['Altın zincir',1500],['Tespih kolye',200]],SAP=[['Yok',0],['Siper şapka',200],['Bere',150],['Kasket',300]];
+export const GOZ=[['Yok',0],['Siyah gözlük',900],['Damla gözlük',2500],['Numaralı gözlük',1200]],ZIN=[['Yok',0],['Gümüş zincir',6500],['Altın zincir',60000],['Tespih kolye',900]],SAP=[['Yok',0],['Siper şapka',700],['Bere',400],['Kasket',900]];
 export const GYK=['mavi','lavuk','genc','takimli'];
 export const OYK=[...GYK,'beyaz','iso']; // oynanabilen karakterler; kıyafeti değişenler GYK
 export const gi=()=>{const a=Array.isArray(SV.gi)?SV.gi:[];return[0,1,2,3,4,5,6].map(i=>Math.max(0,Math.min(i===3?7:i>3?3:11,a[i]|0)))};

@@ -3,17 +3,17 @@ import * as THREE from 'three';import {mergeGeometries} from 'three/addons/utils
 import {Buf,city} from './city.js';import {kalem} from './ozel.js';import {box,rod,lump} from './mangal.js';import {masa as masaG,paint} from './dukkan.js';
 // w genişlik, d derinlik, h boy; du: duvara asılır, ta: tavana asılır
 export const E=[
- {n:'Kasa tezgâhı',p:900,w:1.7,d:.75,h:1.1,a:'Müşteri burada sıraya girer. Bu olmadan dükkân açılmaz'},
- {n:'Vitrin dolabı',p:1200,w:1.5,d:.75,h:1.35,a:'Poğaça ve pasta burada durur'},
- {n:'Ekmek rafı',p:450,w:1.4,d:.5,h:2.0,a:'Simit ve ekmek için'},
- {n:'Masa takımı',p:350,w:1.9,d:.95,h:.8,a:'Oturan müşteri daha çok bırakır. Sen de oturursun'},
- {n:'Taş fırın',p:1500,w:1.2,d:.95,h:1.8,a:'Simit, poğaça, ekmek ve pasta burada pişer'},
- {n:'Kahve makinesi',p:800,w:1.0,d:.62,h:1.4,a:'Kahve satarsın'},
- {n:'İçecek dolabı',p:900,w:.75,d:.7,h:2.0,a:'Soğuk içecek satarsın'},
- {n:'Saksı çiçeği',p:120,w:.55,d:.55,h:1.3,a:'Dükkânın puanı artar'},
- {n:'Sarkıt lamba',p:180,w:.5,d:.5,h:.5,ta:1,a:'Tavandan sarkar, sıcak ışık verir'},
- {n:'Menü panosu',p:150,w:1.3,d:.08,h:.9,du:1,a:'Duvara asılır, puanı artırır'}];
-export const U=[{n:'Simit',m:4,s:15,y:2,c:24,f:1},{n:'Poğaça',m:6,s:25,y:1,c:20,f:1},{n:'Ekmek',m:5,s:20,y:2,c:20,f:1},{n:'Pasta',m:22,s:85,y:1,c:12,f:1},{n:'Kahve',m:5,s:50,y:5,c:30},{n:'Soğuk içecek',m:12,s:35,y:6,c:24}]; // m maliyet, s satış, y durduğu eşya, c eşya başına yer, f fırında pişer
+ {n:'Kasa tezgâhı',p:6300,w:1.7,d:.75,h:1.1,a:'Müşteri burada sıraya girer. Bu olmadan dükkân açılmaz'},
+ {n:'Vitrin dolabı',p:8400,w:1.5,d:.75,h:1.35,a:'Poğaça ve pasta burada durur'},
+ {n:'Ekmek rafı',p:3150,w:1.4,d:.5,h:2.0,a:'Simit ve ekmek için'},
+ {n:'Masa takımı',p:2450,w:1.9,d:.95,h:.8,a:'Oturan müşteri daha çok bırakır. Sen de oturursun'},
+ {n:'Taş fırın',p:10500,w:1.2,d:.95,h:1.8,a:'Simit, poğaça, ekmek ve pasta burada pişer'},
+ {n:'Kahve makinesi',p:5600,w:1.0,d:.62,h:1.4,a:'Kahve satarsın'},
+ {n:'İçecek dolabı',p:6300,w:.75,d:.7,h:2.0,a:'Soğuk içecek satarsın'},
+ {n:'Saksı çiçeği',p:840,w:.55,d:.55,h:1.3,a:'Dükkânın puanı artar'},
+ {n:'Sarkıt lamba',p:1260,w:.5,d:.5,h:.5,ta:1,a:'Tavandan sarkar, sıcak ışık verir'},
+ {n:'Menü panosu',p:1050,w:1.3,d:.08,h:.9,du:1,a:'Duvara asılır, puanı artırır'}];
+export const U=[{n:'Simit',m:6,s:20,y:2,c:24,f:1},{n:'Poğaça',m:11,s:35,y:1,c:20,f:1},{n:'Ekmek',m:6,s:15,y:2,c:20,f:1},{n:'Pasta',m:160,s:450,y:1,c:12,f:1},{n:'Kahve',m:22,s:120,y:5,c:30},{n:'Soğuk içecek',m:28,s:60,y:6,c:24}]; // m maliyet, s satış, y durduğu eşya, c eşya başına yer, f fırında pişer
 const AH=[8,0,150,0],DZ=[0,0,215,0],ME=[11,0,60,0],CK=[0,225,75,0],WD=[.66,.45,.27],KO=[.30,.19,.12],BY=[.94,.92,.88],DK=[.12,.12,.13],PM=[.90,.52,.58],IS=[0,0,200,2],PI=[.93,.74,.36];
 const G={};let vm=null,cam=null,sis=null;
 export const mal=()=>vm||(vm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62}));

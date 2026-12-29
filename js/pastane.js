@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {nerminSes} from './ses.js';import {g,P,SV,saveGame,ev} from './game.js';import {city,Buf} from './city.js';import {yer,kalem} from './ozel.js';import {cephe,DK} from './dukkan.js';import {E,U,esya,hayalet,yaz,mal} from './pasmob.js';import {KOLT,koltukYakin} from './otur.js';import {HV} from './hava.js';import {play} from './audio.js';import {Actor,clamp,damp} from './chars.js';import {yerEkle} from './harita.js';import {net} from './net.js';import {S as AY,KEYN} from './settings.js';import {box,rod} from './mangal.js';
 const R=Math.random,PI=Math.PI,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},tl=n=>Math.round(n).toLocaleString('tr-TR')+' ₺';
 const YERI={pas:{i:4758,k:0,w:12.2,d:10.4,uh:3.55,ad:'Çiçek Pastanesi'},mob:{i:4792,k:2,w:13.0,d:12.6,uh:3.8,ad:'Yuva Mobilya'}};
-const FIYAT=4000,PAY=.25,PISER=25;
+const FIYAT=120000,PAY=.25,PISER=25;
 // D yüklenince: bu iki binanın yerine dükkân gelir (binalar çizilmez), önü boşaltılır
 export function pasHazir(D,sil){for(const id in YERI){const o=YERI[id],b=D.b[o.i],f=b[5],p=[0,1,2,3].map(i=>[f[i*2]/10,f[i*2+1]/10]),A=p[o.k],B=p[(o.k+1)%4],L=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=(B[1]-A[1])/L,nz=-(B[0]-A[0])/L,mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2,a=Math.atan2(nx,nz);b.ozel=o;Object.assign(o,{id,name:o.ad,a,x:mx-nx*o.d/2,z:mz-nz*o.d/2,ux:Math.cos(a),uz:-Math.sin(a),doors:[[id==='mob'?-3.2:0]],isik:[]});o.W=(i,j,y=0)=>{const q=yer(o,i,j);return new THREE.Vector3(q.x,y,q.z)};o.L=(x,z)=>{const dx=x-o.x,dz=z-o.z;return[dx*o.ux+dz*o.uz,-dx*o.uz+dz*o.ux]};DK[id]=o;
   const c=p.map(q=>o.L(q[0],q[1])[1]);o.arka=Math.max(0,-o.d/2-Math.min(...c));sil(D,(x,z,n)=>{const[i,j]=o.L(x,z);return Math.abs(i)<o.w/2+(n==='cars'?3:1)&&j>-1&&j<o.d/2+(n==='cars'?9:4.4)})}}

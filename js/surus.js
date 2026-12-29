@@ -1,5 +1,5 @@
 // Sürüş: kayma açılı lastik modeli, vites, çarpma; direksiyondaki eller; yol ağı
-import * as THREE from 'three';
+import {lasEtki} from './lastik.js';import * as THREE from 'three';
 import {city,groundY,nearRoad} from './city.js';import {betonMu} from './sanayi.js';
 import {CARS,info} from './arac.js';
 import {clamp,lerp,ss,damp} from './chars.js';
@@ -7,14 +7,14 @@ const PI=Math.PI,TOP=[.22,.40,.60,.82,1.06];
 export function carState(c){Object.assign(c,{v:c.v||0,vy:0,r:0,st:0,g:0,rpm:900,sh:0,thr:0,brk:0,slip:0,ax:0,az:0,hb:0,hp:c.hp??CARS[c.k].can})}
 // Tutunan sürüş: teker gösterdiği yere gider, yalnız el freniyle kayar.
 // I: {fwd,back,left,right,jump(el freni),sx(analog)}
-export function driveCar(c,dt,I){const D=CARS[c.k],o=c.C.o,L=2.5,nt=c.nit?1:0,hs=D.hiz*(1+.05*o.m)*(1+.20*nt),pw=D.guc*(1+.13*o.m)*(1+.85*nt)*(c.hp<=0?0:c.hp<D.can*.3?.65:1),f=c.pt&&!(I.back&&c.v>.6)?0:(I.fwd?1:0)-(I.back?1:0),V0=Math.abs(c.v),off=nearRoad(c.x,c.z).d>.6&&!betonMu(c.x,c.z);
+export function driveCar(c,dt,I){const D=CARS[c.k],o=c.C.o,L=2.5,nt=c.nit?1:0,hs=D.hiz*(1+.05*o.m)*(1+.20*nt),pw=D.guc*(1+.13*o.m)*(1+.85*nt)*(c.hp<=0?0:c.hp<D.can*.3?.65:1),f=c.pt&&!(I.back&&c.v>.6)?0:(I.fwd?1:0)-(I.back?1:0),V0=Math.abs(c.v),off=nearRoad(c.x,c.z).d>.6&&!betonMu(c.x,c.z),lz=lasEtki(c);c.kay=Math.max(0,(c.kay||0)-dt);
   c.thr=damp(c.thr,f>0&&c.v>-.6?1:f<0&&c.v<.6?-1:0,14,dt);c.brk=(f<0&&c.v>.6)||(f>0&&c.v<-.6)?1:0;c.hb=I.jump?1:0;
   const tg=I.sx!=null?I.sx:((I.left?1:0)-(I.right?1:0));const tm=D.tam?1:0;c.st=damp(c.st,tg,(tg?(tg*c.st<0?16:7.5):13)*(1+.35*tm),dt);c.vs=c.st*lerp(1,.38,ss(4,26,V0));
   // hız
-  const old=c.v,top=off?hs*(tm?.88:.7):hs;let ac=0;if(c.brk)ac=-Math.sign(c.v)*(11.5+(D.mas<1?1:0)+5.5*tm);else if(f>0)ac=pw*Math.max(0,1-Math.pow(Math.max(0,c.v)/top,1.7))*(c.sh>.12?.75:1)-(c.v>top?3:0);else if(f<0)ac=-5.2*(1-ss(5,7.5,-c.v));else ac=-Math.sign(c.v)*Math.min(V0/Math.max(dt,.001),1.6+V0*.05);
-  if(I.jump)ac-=Math.sign(c.v)*Math.min(V0/Math.max(dt,.001),5.5);const nv=c.v+ac*dt;c.v=(c.brk||I.jump)&&nv*c.v<0?0:nv;
+  const old=c.v,top=(off?hs*(tm?.88:.7):hs)*(lz?lz.hiz:1);let ac=0;if(c.brk)ac=-Math.sign(c.v)*(11.5+(D.mas<1?1:0)+5.5*tm);else if(f>0)ac=pw*Math.max(0,1-Math.pow(Math.max(0,c.v)/top,1.7))*(c.sh>.12?.75:1)-(c.v>top?3:0);else if(f<0)ac=-5.2*(1-ss(5,7.5,-c.v));else ac=-Math.sign(c.v)*Math.min(V0/Math.max(dt,.001),1.6+V0*.05);
+  if(I.jump)ac-=Math.sign(c.v)*Math.min(V0/Math.max(dt,.001),5.5);if(lz){if(c.v>top)ac-=5.5;ac-=Math.sign(c.v)*Math.min(V0/Math.max(dt,.001)*.5,.7*lz.n)}const nv=c.v+ac*dt;c.v=(c.brk||I.jump)&&nv*c.v<0?0:nv;
   // dönüş: düşük hızda teker açısı, yüksek hızda sabit yan ivme
-  const lat=(12.2*D.tut+.5*o.b+(D.tam?.10*(o.kn+o.ot)+.25*o.cg:0))*(off?(tm?.92:.72):1),rk=c.v*Math.tan(c.st*.60)/L,lim=lat/Math.max(V0,1.5)*Math.max(.12,Math.abs(c.st));const hb=c.hb&&V0>4?1:0;c.gr=damp(c.gr??1,hb?0:1,hb?9:3.4,dt);const rt=clamp(rk,-lim,lim)*(1+.75*(1-c.gr));c.r=damp(c.r,rt,lerp(5,11+5*tm,c.gr),dt);
+  const lat=(12.2*D.tut+.5*o.b+(D.tam?.10*(o.kn+o.ot)+.25*o.cg:0))*(off?(tm?.92:.72):1)*(lz?lz.tut:1),rk=c.v*Math.tan(c.st*.60)/L,lim=lat/Math.max(V0,1.5)*Math.max(.12,Math.abs(c.st));const hb=(c.hb||c.kay>0)&&V0>4?1:0;c.gr=damp(c.gr??1,hb?0:lz&&lz.sur?1-.24*lz.sur:1,hb?9:3.4,dt);const rt=clamp(rk,-lim,lim)*(1+.75*(1-c.gr))+(lz&&V0>1?lz.cek*(.10+.05*Math.sin((c.x+c.z)*1.7))*ss(1,9,V0)*(c.v<0?-1:1):0);c.r=damp(c.r,rt,lerp(5,11+5*tm,c.gr),dt);
   // gövde döner, hız yönü tutunmayla arkadan gelir
   const wx=Math.sin(c.yaw)*c.v+Math.cos(c.yaw)*c.vy,wz=Math.cos(c.yaw)*c.v-Math.sin(c.yaw)*c.vy;c.yaw+=c.r*dt;const s=Math.sin(c.yaw),k=Math.cos(c.yaw);let v=wx*s+wz*k,y=wx*k-wz*s;const y1=y*Math.exp(-dt*lerp(1.5,off?(tm?19:11):19+8*tm,c.gr*c.gr));v=(v<0?-1:1)*Math.sqrt(v*v+Math.max(0,y*y-y1*y1)*(c.gr>.6?.9:.45));c.v=v;c.vy=y1;c.x+=(s*c.v+k*c.vy)*dt;c.z+=(k*c.v-s*c.vy)*dt;
   // vites ve devir (ses ve gösterge)

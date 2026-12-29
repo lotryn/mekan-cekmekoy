@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {g,P,SV,ev,saveGame,dropCar,enterCar} from './game.js';import {T,rmCar,carFx} from './trafik.js';import {net} from './net.js';import {makeVeh,poseCarC,CARS,CK} from './tasit.js';import {info} from './arac.js';import {hitWorld,hitCars} from './surus.js';import {city,groundY} from './city.js';import {US} from './tamir.js';import {play} from './audio.js';import {KEYN,S} from './settings.js';
 const D=(p,x=P.x,z=P.z)=>Math.hypot(p.x-x,p.z-z),cl=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>{a=(a+Math.PI)%(2*Math.PI);return a<0?a+Math.PI:a-Math.PI},tl=n=>Math.round(n).toLocaleString('tr-TR')+' ₺';
-const DEG={yigit:2600,poyraz:3900,zipkin:3300,emektar:3100,pera:4900,kara:8200,boran:9800,ates:13000,sultan:19000},IP=2.5;
+const DEG={yigit:14000,poyraz:24000,zipkin:20000,emektar:17000,pera:34000,kara:55000,boran:75000,ates:110000,sultan:160000},IP=2.5;
 const uygun=c=>!!(c&&c.ai&&c.ro===1&&!c.pol&&!c.gone&&!c.wr&&(c.out||c.cd<=0&&c.cs<=0)&&Math.abs(c.v)<2),bozukMu=c=>c.pt||c.hp<=0;
 export const durum=c=>bozukMu(c)?0:cl(c.hp/(c.mh||CARS[c.k].can),0,1);
 const yakinDus=(r=3.4)=>{let b=null,bd=r;for(const c of T.cars.values())if(uygun(c)&&D(c)<bd){bd=D(c);b=c}return b};
@@ -45,7 +45,7 @@ export const halTemiz=r=>{if(r&&r.hl){g.gfx.scene.remove(r.hl.c.m);r.hl.c.C&&r.h
 // ---------- Usta Cemal: tamir, satış, garaja katma
 const liste=()=>[P.car&&P.car.cal&&!P.car.wr?P.car:null,P.hal&&P.hal.c].filter(c=>c&&US.x!=null&&D(c,US.x,US.z)<26);
 export const cemalCal=()=>US.p&&liste().length>0;
-const deger=(c,d=durum(c))=>Math.round(DEG[c.k]*(d<=0?.15:.25+.75*d)/10)*10,tamirP=c=>Math.round(DEG[c.k]*((1-durum(c))*.28+(bozukMu(c)?.08:0))/10)*10,ruhsat=c=>Math.round(DEG[c.k]*.55/100)*100;
+const deger=(c,d=durum(c))=>Math.round(DEG[c.k]*(d<=0?.15:.25+.75*d)/10)*10,tamirP=c=>Math.round(DEG[c.k]*((1-durum(c))*.28+(bozukMu(c)?.08:0))/10)*10,ruhsat=c=>Math.round((CARS[c.k].price||140000)*.6/1000)*1000;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function gitti(c){if(P.hal&&P.hal.c===c){halSil();return}if(P.car===c){if(g.mir)g.mir.at(null);P.wh=null;g.gfx.scene.remove(c.m);c.C&&c.C.birak();P.car=null}}
 export function gaspPencere(B,yaz,kapat){const yen=()=>gaspPencere(B,yaz,kapat);yaz(tl(SV.money));B.innerHTML='';const L=liste();if(!L.length){B.append(el('p','mgd','Gasp ettiğin arabayı dükkânın önüne çek.'));return}

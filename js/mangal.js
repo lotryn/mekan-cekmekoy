@@ -3,8 +3,8 @@ import * as THREE from 'three';import {mergeGeometries} from 'three/addons/utils
 import {g,P,SV,saveGame,ev,insideVen,allP} from './game.js';import {city,groundY,nearRoad} from './city.js';import {net} from './net.js';import {etAl,etYe,kvNo,esyaYakin,topla} from './otur.js';import {pasG} from './pastane.js';import {play,Loop} from './audio.js';
 import {Actor,clamp,lerp,ss,damp} from './chars.js';import {chase} from './trafik.js';
 const V=THREE.Vector3,v=(x=0,y=0,z=0)=>new V(x,y,z),R=Math.random,PI=Math.PI,C=c=>new THREE.Color(c);
-export const YE={kusbasi:{n:'Kuşbaşı şiş',p:120,sn:20,can:45,guc:120},kofte:{n:'Köfte',p:90,sn:16,can:35,guc:90},kanat:{n:'Kanat',p:100,sn:24,can:40,guc:110},sucuk:{n:'Sucuk',p:70,sn:11,can:28,guc:70},sebze:{n:'Biber domates',p:40,sn:13,can:18,guc:35}};
-export const YK=Object.keys(YE),ESYA={mangal:{n:'Taşınabilir mangal',p:350,d:'Bir kere alırsın, G ile her yere kurarsın',m:1},komur:{n:'Kömür',p:50,d:'Bir torba, bir mangal yakar',m:9},ekmek:{n:'Yarım ekmek',p:15,d:'Eti ekmek arası yap: +15 can',m:9},sandalye:{n:'Kamp sandalyesi',p:300,d:'Çantandan kur, otur. En çok 4 tane',m:4},masa:{n:'Katlanır masa',p:450,d:'Mangalın yanına kur',m:1},fener:{n:'Kamp feneri',p:200,d:'Gece etrafı aydınlatır',m:2}};
+export const YE={kusbasi:{n:'Kuşbaşı şiş',p:420,sn:20,can:45,guc:120},kofte:{n:'Köfte',p:300,sn:16,can:35,guc:90},kanat:{n:'Kanat',p:260,sn:24,can:40,guc:110},sucuk:{n:'Sucuk',p:280,sn:11,can:28,guc:70},sebze:{n:'Biber domates',p:90,sn:13,can:18,guc:35}};
+export const YK=Object.keys(YE),ESYA={mangal:{n:'Taşınabilir mangal',p:2200,d:'Bir kere alırsın, G ile her yere kurarsın',m:1},komur:{n:'Kömür',p:180,d:'Bir torba, bir mangal yakar',m:9},ekmek:{n:'Yarım ekmek',p:20,d:'Eti ekmek arası yap: +15 can',m:9},sandalye:{n:'Kamp sandalyesi',p:900,d:'Çantandan kur, otur. En çok 4 tane',m:4},masa:{n:'Katlanır masa',p:1800,d:'Mangalın yanına kur',m:1},fener:{n:'Kamp feneri',p:850,d:'Gece etrafı aydınlatır',m:2}};
 export const MG={me:null,k:null,near:null};
 export const evde=k=>SV.dolap[k]|0;const koy=(k,n)=>{SV.dolap[k]=Math.max(0,evde(k)+n)};
 // ---------- modeller
