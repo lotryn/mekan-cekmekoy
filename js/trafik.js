@@ -2,7 +2,7 @@
 import {tbAdim,tbVur,torbaMesh,bicakPoz} from './torbaci.js';import * as THREE from 'three';
 import {G as GG} from './mats.js';
 import {g,P,SV,spawn,navAt,payOne,allP,ev,hurtMe,insideVen,shotView,wrap,dmgPlayer,blast,heat} from './game.js';
-import {city,groundY,nearRoad} from './city.js';import {betonMu} from './sanayi.js';import {net,enc,dec} from './net.js';import {S} from './settings.js';import {play,Loop} from './audio.js';
+import {city,groundY,nearRoad} from './city.js';import {betonMu} from './sanayi.js';import {yukVar,kasisVar} from './arazi.js';import {net,enc,dec} from './net.js';import {S} from './settings.js';import {play,Loop} from './audio.js';
 import {Actor,clamp,lerp,ss,damp} from './chars.js';import {GUNS,ORDER,Gun} from './guns.js';
 import {patlat,lastikFx,lastikOyuncu} from './lastik.js';import {makeVeh,poseCarC,seatPose,Skid,rayCar,rayCrew,CARS,CK} from './tasit.js';import {driveCar,hitWorld,hitCars,net2,buildRoads,nearNode,plan} from './surus.js';import {emod,info} from './arac.js';import {direkCarp} from './kirik.js';import {kizdir,LOOK,SK} from './sakin.js';
 const R=Math.random,PI=Math.PI,V=THREE.Vector3,v=(x=0,y=0,z=0)=>new V(x,y,z);
@@ -56,6 +56,7 @@ function traffic(o,dt){const sh=Math.abs(o.vy)>.15||Math.abs(o.r)>.05;if(sh){o.x
   const base=o.rd&&!o.rd.ow?Math.min(1.7,(o.rd.w||6)*.25):.2,mx=(o.rd?o.rd.w:6)/2-.9;const t=follow(o,dt,o.pull>0?mx:base,4.2+o.v*.5);let vt=o.pan?13:o.vm;if(!t){vt=0;o.end=1}else{const da=wrap(Math.atan2(t.x-o.x,t.z-o.z)-o.yaw);o.st=damp(o.st,clamp(da*1.9,-1,1),9,dt);vt=Math.min(vt,lerp(vt,3.6,ss(.12,.7,Math.abs(da))));const q=ahead(o,10+o.v);if(q){const tb=Math.abs(wrap(Math.atan2(q.dx,q.dz)-o.yaw));vt=Math.min(vt,lerp(vt,4.2,ss(.3,1.2,tb)))}}
   if(o.pull>0){vt=Math.min(vt,o.pull>1.2&&Math.abs(o.off-(o.want??0))<.25&&o.pull>2.2?.0:2.6);if(yie&&o.hk&&g.time-o.hk<4)vt=0;o.fl|=2}
   if(o.blk)vt=Math.min(vt,1.2);
+  if(yukVar(o.x,o.z))for(const m of[1.5,4,7,10])if(kasisVar(o.x+fx*m,o.z+fz*m,1)){vt=Math.min(vt,3.4+Math.max(0,m-4)*.45);break}
   // önündeki engel
   let gap=99,who=null;const see=(x,z,r,w)=>{const dx=x-o.x,dz=z-o.z,s=dx*fx+dz*fz,l=dx*fz-dz*fx;const cu=o.st*.5*s*s/9*.35;if(s>0&&s<9+o.v*1.6&&Math.abs(l-cu)<.92+r){const q=s-2.15-r;if(q<gap){gap=q;who=w}}};
   for(const c of allCars())if(c!==o){const L=(c.k?info(c.k).L:1)-.5,sx=Math.sin(c.yaw)*L,sz=Math.cos(c.yaw)*L;for(const k of[-1,0,1])see(c.x+sx*k,c.z+sz*k,.72,c)}if(!P.inCar&&!P.dead)see(P.x,P.z,.45,'p');for(const r of g.rem.values())if(!r.inCar)see(r.x,r.z,.45,'p');for(const n of g.npcs.values())if(!n.dead&&!n.veh)see(n.x,n.z,.4,'n');for(const p of T.peds.values())if(!o.pan)see(p.x,p.z,.35,'n');

@@ -3,7 +3,7 @@ import {SADE} from './hafif.js';import * as THREE from 'three';import {yer,kalem
 const PI=Math.PI,X0=433.27,Z0=7.70,UX=.955,UZ=.297;
 export const GL={x:X0,z:Z0,ux:UX,uz:UZ,yaw:Math.atan2(-UZ,UX),W:40,G:13,O:13,ic(X,Z,m=0){const a=(X-X0)*UX+(Z-Z0)*UZ,d=-(X-X0)*UZ+(Z-Z0)*UX;return Math.abs(a)<20+m&&d>-13-m&&d<13+m}};
 // sergi yerleri: [araba, a, d, dönüş]
-export const SER=[['yigit',-17.2,7.6,0],['zipkin',-13.1,7.6,0],['pera',-9.0,7.6,0],['emektar',8.6,7.6,0],['poyraz',12.7,7.6,0],['boran',16.8,7.6,0],['kara',-16.6,-5.6,.35],['ates',-11.4,-6.2,.35],['sultan',-5.0,-6.6,.45]];
+export const SER=[['yigit',-17.2,7.6,0],['zipkin',-13.1,7.6,0],['pera',-9.0,7.6,0],['toran',-4.9,7.6,0],['makam',4.6,7.6,0],['emektar',8.6,7.6,0],['poyraz',12.7,7.6,0],['boran',16.8,7.6,0],['kara',-16.6,-5.6,.35],['ates',-11.4,-6.2,.35],['sultan',-5.0,-6.6,.45]];
 export function galeriHazir(D,sil){sil(D,(x,z,n)=>x>400&&x<466&&z>-25&&z<40&&GL.ic(x,z,n==='trees'?2.6:n==='cars'?4:3.2))}
 const B0=[8.0,-9.3,18,6.2]; // ofis: a, d, genişlik, derinlik
 export function galeriKur(city,mats,Buf){const S=city.solid,root=new THREE.Group();city.root.add(root);let sd=5;const R=()=>{sd=Math.imul(sd^sd>>>13,0x5bd1e995)+77|0;return(sd>>>0)/4294967296};

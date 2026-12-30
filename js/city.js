@@ -1,5 +1,5 @@
 // Çekmeköy: zemin, binalar, yakın detay, ağaç, lamba, park etmiş araçlar, çarpışma
-import {ozelHazir,ozelKur,sil} from './ozel.js';import {sahilYol,sahilHazir,sahilKur} from './sahil.js';import {doguYol,doguKur,DG} from './dogu.js';import {sanayiKur} from './sanayi.js';import {santiyeKur} from './santiye.js';import {galeriKur} from './galeri.js';import {semtKur} from './semt.js';import {kenarBina,kenarKur,uclar} from './kenar.js';import {cephe,CEP,TEK} from './dukkan.js';import * as THREE from 'three';
+import {ozelHazir,ozelKur,sil} from './ozel.js';import {sahilYol,sahilHazir,sahilKur} from './sahil.js';import {doguYol,doguKur,DG} from './dogu.js';import {yuk,yukK,araziKur} from './arazi.js';import {sanayiKur} from './sanayi.js';import {santiyeKur} from './santiye.js';import {galeriKur} from './galeri.js';import {semtKur} from './semt.js';import {kenarBina,kenarKur,uclar} from './kenar.js';import {cephe,CEP,TEK} from './dukkan.js';import * as THREE from 'three';
 import {loadGlb} from './pak.js';import {HAF,SADE} from './hafif.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mahSet,evler,MPAL} from './mahalle.js';
@@ -46,7 +46,8 @@ function buildRoads(D){
 export function nearRoad(x,z,minRk=-1,out={},tur=0){let bd=1e9;const g=rg.get(Math.floor(x/RC)*10000+Math.floor(z/RC));out.r=null;if(g)for(const [ri,i] of g){const r=city.roads[ri];if(r.rk<minRk||tur&&(tur===2)!==!!r.yn)continue;const a=r.pts[i-1],b=r.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L;t=t<0?0:t>1?1:t;const d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-(r.W[i-1]+(r.W[i]-r.W[i-1])*t)/2;if(d<bd){bd=d;out.r=r.seg[i];out.i=i;out.t=t;const l=Math.sqrt(L);out.dx=dx/l;out.dz=dz/l;out.x=a[0]+dx*t;out.z=a[1]+dz*t}}out.d=bd;return out}
 const _nr={};
 export const eskiY=(x,z)=>{const d=nearRoad(x,z,-1,_nr,1).d;return d<-.1?-.10:d>.12?0:-.10*(.12-d)/.22};
-export function groundY(x,z){const y=eskiY(x,z);if(!yeniK.has(Math.floor(x/RC)*10000+Math.floor(z/RC)))return y;/* kestirmenin yola inen rampası */const d1=_nr.d;if(d1<-.1&&d1>-1&&nearRoad(x,z,-1,_nr,2).d<0&&_nr.r.ks)return d1>-.2?.04:.04-(-.2-d1)/.8*.14;if(y<-.02)return y;const o=DG.iskT;if(o&&x>o[0]&&x<o[1]&&z>o[2]&&z<o[3])return .35;return nearRoad(x,z,-1,_nr,2).d<0?.04:y}
+export const groundY=(x,z)=>taban(x,z)+yuk(x,z),zemin=(x,z)=>taban(x,z)+yukK(x,z);
+function taban(x,z){const y=eskiY(x,z);if(!yeniK.has(Math.floor(x/RC)*10000+Math.floor(z/RC)))return y;/* kestirmenin yola inen rampası */const d1=_nr.d;if(d1<-.1&&d1>-1&&nearRoad(x,z,-1,_nr,2).d<0&&_nr.r.ks)return d1>-.2?.04:.04-(-.2-d1)/.8*.14;if(y<-.02)return y;const o=DG.iskT;if(o&&x>o[0]&&x<o[1]&&z>o[2]&&z<o[3])return .35;return nearRoad(x,z,-1,_nr,2).d<0?.04:y}
 function geo(o){const g=new THREE.BufferGeometry();for(const k in o.a)g.setAttribute(k,new THREE.BufferAttribute(o.a[k][0],o.a[k][1],o.a[k][2]||false));g.setIndex(o.i);g.computeBoundingSphere();return g}
 export class Buf{constructor(){this.p=[];this.n=[];this.c=[];this.k=[];this.i=[];this.w=[];this.s=[];this.u=[]}get nv(){return this.p.length/3}
   quad(a,b,c,d,n,col,k){const o=this.nv;for(const v of [a,b,c,d]){this.p.push(v[0],v[1],v[2]);this.n.push(n[0],n[1],n[2]);this.c.push(col[0],col[1],col[2]);this.k.push(k[0],k[1],k[2],k[3])}this.i.push(o,o+1,o+2,o,o+2,o+3)}
@@ -115,7 +116,7 @@ export async function loadCity(R,tick){
     for(const c of t.ca)c.id=city.solid.box(c[0],c[1],1.72,4.25,c[2],-.1,c[3]%4===3?1.8:1.35,3);
     for(const c of t.tr)city.solid.box(c[0],c[1],.26,.26,0,0,2.4,4);for(const c of t.la)c.ids=city.solid.box(c[0],c[1],.18,.18,0,0,4,4);
     t.g.visible=false;city.root.add(t.g);t.g.updateMatrixWorld(true)}
-  kenarKur(city,mats,Buf);ozelKur(city,mats,Buf);doguKur(city,mats,Buf,nearRoad,eskiY);sanayiKur(city,mats,Buf);santiyeKur(city,mats,Buf);galeriKur(city,mats,Buf);semtKur(city,mats,Buf);sahilKur(city,mats,Buf,()=>worldMaterial({deniz:1}),DG.su&&DG.su.material.normalMap);
+  kenarKur(city,mats,Buf);ozelKur(city,mats,Buf);doguKur(city,mats,Buf,nearRoad,eskiY);araziKur(city,mats,Buf,nearRoad,eskiY,THREE);sanayiKur(city,mats,Buf);santiyeKur(city,mats,Buf);galeriKur(city,mats,Buf);semtKur(city,mats,Buf);sahilKur(city,mats,Buf,()=>worldMaterial({deniz:1}),DG.su&&DG.su.material.normalMap);
   marks();treeGeo();bolme();return city;
 }
 // haritaya yayılan tek parça örgüler 130 m karelere bölünür; görünmeyen kareler çizilmez
