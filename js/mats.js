@@ -49,9 +49,10 @@ attribute vec4 _k;flat varying vec4 vK;varying vec3 vBp,vBn;varying vec3 vPt;
 attribute vec3 aPaint;
 #endif`).replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
 #ifdef GROUND
-objectNormal=vec3(0,1,0);
-#endif
-vBn=objectNormal;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+vBn=vec3(0,1,0);
+#else
+vBn=objectNormal;
+#endif`).replace('#include <begin_vertex>',`#include <begin_vertex>
 vK=_k;
 #ifdef GROUND
 vBp=(modelMatrix*vec4(position,1.)).xyz;
@@ -123,7 +124,7 @@ if(uRain>.02&&gWet>.25){vec2 rp=vec2(0.);for(int i=0;i<2;i++){vec2 q=vBp.xz*(i==
 #endif
 }
 #ifndef GROUND
-${SADE?`if(vK.w>2.5){vec2 tn=normalize(vec2(-vBn.z,vBn.x)+1e-5);float t=dot(vBp.xz,tn);if(abs(fract(t/.16)-.5)*.16>.5*max(.024,1.15*fwidth(t)))discard;}
+${1?`if(vK.w>2.5){vec2 tn=normalize(vec2(-vBn.z,vBn.x)+1e-5);float t=dot(vBp.xz,tn);if(abs(fract(t/.16)-.5)*.16>.5*max(.024,1.15*fwidth(t)))discard;}
 `:''}if(vK.w>.5&&vK.w<1.5)diffuseColor.rgb*=uPaint*vPt;
 #if !defined(INSTP)&&!defined(LMAP)
 if(uDet>.5&&ly<.5&&vBn.y>.95&&vK.y<1.&&abs(vK.z-190.)<.5){vec3 v=vor(vBp.xz*2.1+(vn(vBp.xz*3.)-.5)*.6);float y=vn(vBp.xz*.7+5.)*.45+vn(vBp.xz*5.1)*.33+vn(vBp.xz*23.)*.22;if(y<.36+.05*vn(vBp.xz*.11)||v.x<.012*step(.5,vn(vBp.xz*.4)))discard;diffuseColor.rgb*=.58+.5*smoothstep(.36,.62,y);}

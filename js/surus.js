@@ -13,7 +13,7 @@ export function zipla(c,dt,x0,z0){const g1=zemin(c.x,c.z);if(c.gp==null||Math.hy
   if(g1-c.gp>.42&&V*dt<.9){c.x=x0;c.z=z0;c.v*=-.25;c.vy=0;return'duvar'}
   const pr=c.gp+(c.uv-13*dt)*dt;if(pr>g1+.035&&V>6){c.hav=1;c.hy=pr;c.hv=c.uv-13*dt;c.ht=0;c.gp=g1;return null}
   c.uv=damp(c.uv,clamp((g1-c.gp)/Math.max(dt,.001),-9,9),22,dt);if(V>1)c.v-=clamp(c.uv/Math.max(V,3),-.3,.3)*5.6*dt*Math.sign(c.v);c.gp=g1;
-  c.kk=Math.max(0,(c.kk||0)-dt);if(!c.kk&&V>3.2&&yukVar(c.x,c.z)){const s=Math.sin(c.yaw)*Math.sign(c.v)*1.25,k=Math.cos(c.yaw)*Math.sign(c.v)*1.25;if(kasisY(c.x+s,c.z+k)>.03){c.kk=.55;if(V>9){c.hav=1;c.hy=g1+.03;c.hv=Math.min(1.9,V*.085);c.ht=0}return{kas:V}}}return null}
+  c.kk=Math.max(0,(c.kk||0)-dt);if(!c.kk&&V>3.2&&yukVar(c.x,c.z)){const s=Math.sin(c.yaw)*Math.sign(c.v)*1.25,k=Math.cos(c.yaw)*Math.sign(c.v)*1.25;if(kasisY(c.x+s,c.z+k)>.03){c.kk=.55;return{kas:V}}}return null}
 export function driveCar(c,dt,I){const D=CARS[c.k],o=c.C.o,L=2.5,nt=c.nit?1:0,hs=D.hiz*(1+.05*o.m)*(1+.20*nt),pw=D.guc*(1+.13*o.m)*(1+.85*nt)*(c.hp<=0?0:c.hp<D.can*.3?.65:1),f=c.pt&&!(I.back&&c.v>.6)?0:(I.fwd?1:0)-(I.back?1:0),V0=Math.abs(c.v),off=nearRoad(c.x,c.z).d>.6&&!betonMu(c.x,c.z),lz=lasEtki(c);c.kay=Math.max(0,(c.kay||0)-dt);
   c.thr=damp(c.thr,f>0&&c.v>-.6?1:f<0&&c.v<.6?-1:0,14,dt);c.brk=(f<0&&c.v>.6)||(f>0&&c.v<-.6)?1:0;c.hb=I.jump?1:0;
   const tg=I.sx!=null?I.sx:((I.left?1:0)-(I.right?1:0));const tm=D.tam?1:0;c.st=damp(c.st,tg,(tg?(tg*c.st<0?16:7.5):13)*(1+.35*tm),dt);c.vs=c.st*lerp(1,.38,ss(4,26,V0));

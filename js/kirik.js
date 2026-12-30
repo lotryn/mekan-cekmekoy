@@ -1,5 +1,5 @@
 // Kırılan direkler: arabayla çarpınca lamba ve tabelalar devrilir, araba hasar almaz; uzaklaşınca yerine gelir
-import * as THREE from 'three';import {city,groundY} from './city.js';import {g,P,ev} from './game.js';import {info} from './arac.js';import {play} from './audio.js';import {YB,tabelaTaze,tabelaKopya,isimKopya} from './levha.js';
+import * as THREE from 'three';import {city,groundY} from './city.js';import {g,P,ev} from './game.js';import {info} from './arac.js';import {yer} from './arazi.js';import {play} from './audio.js';import {YB,tabelaTaze,tabelaKopya,isimKopya} from './levha.js';
 const PI=Math.PI,R=Math.random,C=12,L=[],G=new Map(),D=[],K=(i,j)=>i*4096+j,V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),ax=V(0,0,0),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),wrap=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI};let lamG=null;
 const ekle=o=>{o.id=L.length;L.push(o);const k=K(Math.floor(o.x/C)+2048,Math.floor(o.z/C)+2048);(G.get(k)||G.set(k,[]).get(k)).push(o)};
 export function kirikKur(){for(const t of city.tiles)t.la.forEach((e,i)=>ekle({tip:'la',x:e[0],z:e[1],a:e[2],e,t,i,ids:e.ids}));for(const q of YB.L)ekle({tip:'lv',x:q.x,z:q.z,a:q.a,e:q,ids:q.ids});for(const q of YB.yon)ekle({tip:'yo',x:q.x,z:q.z,a:q.a,e:q,ids:q.ids,gen:1.1*q.b});for(const q of YB.isim)ekle({tip:'is',x:q.x,z:q.z,a:q.a,e:q})}
@@ -7,7 +7,7 @@ export function kirikKur(){for(const t of city.tiles)t.la.forEach((e,i)=>ekle({t
 function lamGeo(){if(lamG)return lamG;const S=city.props.lamp,q=S.geo.clone(),k=q.attributes._k;if(k){const n=k.clone();for(let i=0;i<n.count;i++)if(n.getW(i))n.setW(i,0);q.setAttribute('_k',n)}return lamG=q}
 const Z0=new THREE.Matrix4().makeScale(0,0,0);
 function gizle(o,on){if(o.ids)for(const i of o.ids)city.solid.s[i].on=!on;o.e.kir=on?1:0;
-  if(o.tip==='la'){const m=o.t.det&&o.t.det.children.find(c=>c.userData.la);if(m){if(on)m.setMatrixAt(o.i,Z0);else{q1.setFromAxisAngle(UP,o.a+PI/2);const s=city.props.lamp.sc;m.setMatrixAt(o.i,new THREE.Matrix4().compose(V(o.x,0,o.z),q1,V(s,s,s)))}m.instanceMatrix.needsUpdate=true}}
+  if(o.tip==='la'){const m=o.t.det&&o.t.det.children.find(c=>c.userData.la);if(m){if(on)m.setMatrixAt(o.i,Z0);else{q1.setFromAxisAngle(UP,o.a+PI/2);const s=city.props.lamp.sc;m.setMatrixAt(o.i,new THREE.Matrix4().compose(V(o.x,yer(o.x,o.z),o.z),q1,V(s,s,s)))}m.instanceMatrix.needsUpdate=true}}
   else if(o.tip==='lv'){for(const[A,b,n]of o.e.mr||[]){const p=A.attributes.position;if(on){(o.e.ys=o.e.ys||[]).push(p.array.slice(b*3,(b+n)*3));for(let i=b;i<b+n;i++)p.setXYZ(i,o.x,-5,o.z)}else p.array.set(o.e.ys.shift(),b*3);p.needsUpdate=true}}
   else tabelaTaze()}
 function parca(o){if(o.tip==='la'){const m=new THREE.Mesh(lamGeo(),city.mats.obj);m.scale.setScalar(city.props.lamp.sc);return m}if(o.tip==='yo')return tabelaKopya(o.e);if(o.tip==='is')return isimKopya(o.e);
