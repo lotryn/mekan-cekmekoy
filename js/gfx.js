@@ -5,7 +5,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {G} from './mats.js';import {HAF,ORT,SADE} from './hafif.js';
+import {G} from './mats.js';import {YAZILIM} from './settings.js';import {HAF,ORT,SADE,KAM} from './hafif.js';
 // ---- atmosfer: tek saçılım (Rayleigh + Mie + ozon). Aynı hesap GPU'da gökyüzü tablosu, CPU'da ufuk rengi için
 const ATM=`const vec3 bR=vec3(5.8e-3,13.5e-3,33.1e-3),bO=vec3(.65e-3,1.88e-3,.085e-3);const float bM=9.0e-3;
 float tp(vec3 o,vec3 d){float b=dot(o,d),c=dot(o,o)-6420.*6420.;return -b+sqrt(max(b*b-c,0.));}
@@ -172,7 +172,8 @@ c+=sc*(1.-yg)*smoothstep(.99955,.9998,s)*(night>.5?3.:14.);gl_FragColor=vec4(c,1
     this.sun.target.position.copy(t);this.sun.position.copy(t).addScaledVector(this.dir,130);this.sun.target.updateMatrixWorld();
     if(this.sunF.visible){const d=Math.hypot(p.x-this.fp.x,p.z-this.fp.z),n=performance.now();if(d>(ORT?16:22)||n-this.ft>4000&&d>.5||n-this.ft>15000){this.fp.set(p.x,0,p.z);this.ft=n;const F=this.sunF;F.target.position.set(p.x+f.x*(ORT?38:60),0,p.z+f.z*(ORT?38:60));F.position.copy(F.target.position).addScaledVector(this.dir,380);F.target.updateMatrixWorld();F.shadow.needsUpdate=true}}this.vsun.position.copy(this.dir).applyQuaternion(this.cam.quaternion.clone().invert()).multiplyScalar(4)}
   render(dt,o={}){const R=this.R;R.info.reset();G.time.value+=dt;this.sky.position.copy(this.cam.position);const u=this.fin.uniforms;u.t.value=G.time.value;u.hurt.value=o.hurt||0;u.dof.value=this.q.dof?(o.dof||0):0;u.foc.value=o.foc||20;u.scope.value=o.scope?1:0;u.dead.value=o.dead||0;u.nf.value.set(this.cam.near,this.cam.far);
-    R.setRenderTarget(this.rt);R.autoClear=true;const fu=this.sunF.visible&&this.sunF.shadow.needsUpdate;if(fu&&!ORT&&this.sun.shadow.map)this.sun.shadow.autoUpdate=false;R.render(this.scene,this.cam);if(ORT&&this.cityRoot)this.cityRoot.visible=true;if(fu){this.sun.shadow.autoUpdate=true;for(const o of this.hid)o.castShadow=true;this.hid.length=0}
+    R.setRenderTarget(this.rt);R.autoClear=true;const fu=this.sunF.visible&&this.sunF.shadow.needsUpdate;if(fu&&!ORT&&this.sun.shadow.map)this.sun.shadow.autoUpdate=false;if(ORT&&this.sun.castShadow){/* gölge haritası her karede değil, sırayla */const s=this.sun.shadow;this.gk=(this.gk||0)+1;s.autoUpdate=false;if(this.gk%((this.kis||0)>1?3:2)===0)s.needsUpdate=true}
+    {const c=this.cam;KAM.x=c.position.x;KAM.y=c.position.y;KAM.z=c.position.z;KAM.k=Math.min(1,Math.tan(c.fov*.00873)/.7);KAM.ac=c.parent?0:1}try{R.render(this.scene,this.cam)}finally{KAM.ac=0}if(ORT&&this.cityRoot)this.cityRoot.visible=true;if(fu){this.sun.shadow.autoUpdate=true;for(const o of this.hid)o.castShadow=true;this.hid.length=0}
     if(o.vm){R.autoClear=false;const gl=R.getContext();gl.depthRange(0,.04);const sm=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;R.render(this.vm,this.vmCam);R.shadowMap.autoUpdate=sm;gl.depthRange(0,1);R.autoClear=true;this.vmDrawn=true}else this.vmDrawn=false;
     u.tDep.value=this.rt.depthTexture;
     if(this.ao){this.ao.depth=this.rt.depthTexture;this.ao.cam=this.cam;this.ao.vm=o.vm?1:0}
@@ -188,14 +189,15 @@ class KisaHat{constructor(g,q){this.g=g;this.q=q;const rt=(o={})=>new THREE.WebG
     let fs=FINAL.fragmentShader.replace('uniform sampler2D tDiffuse,tRay,tDep;','uniform sampler2D tDiffuse,tRay,tDep,tAo,tBl;uniform float kBl;').replace('c.r=texture2D(tDiffuse,uv-off).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv+off).b;',`c=texture2D(tDiffuse,uv).rgb;c*=1./max(1.,max(c.r,max(c.g,c.b))/9.);
 ${q.ao?'{vec2 o=texture2D(tAo,uv).rg;float k=mix(o.r,1.,smoothstep(.5,1.,o.g)),l=dot(c,vec3(.3,.59,.11));k=mix(k,1.,smoothstep(1.2,4.,l)*.8);vec3 m=vec3(pow(k,1.35));c*=mix(m,vec3(1.),(1.-m)*c*.4);}':''}
 ${q.bloom?'c+=texture2D(tBl,uv).rgb*kBl;':''}`).replace(/ if\(sharp>0\.\)[^\n]*\n/,'').replace(/ if\(dof>\.01\)[^\n]*\n/,'');
+    if(HAF){const D=(a,b)=>{if(!fs.includes(a))console.warn('hafif son',a);fs=fs.replace(a,b)};D('c=pow(max(c,0.),vec3(1.14));','c=max(c,0.);c*=.83+.17*c;');D('c=pow(max(c,0.),vec3(2.2));','c=max(c,0.);c*=c*(.78+.22*c);');D('c=c*12.92*step(c,vec3(.0031308))+(1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055)*step(vec3(.0031308),c);','{vec3 a1=sqrt(max(c,0.)),a2=sqrt(a1),a3=sqrt(a2);c=max(.585122381*a1+.783140355*a2-.368262736*a3,0.);}');D('c+=(h(uv*res+fract(t)*91.)-.5)*grain;','')}
     this.fin=new THREE.ShaderMaterial({uniforms:u,vertexShader:FSV,fragmentShader:fs,depthTest:false,depthWrite:false});this.son=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.clone(SONF.uniforms),vertexShader:FSV,fragmentShader:SONF.fragmentShader,depthTest:false,depthWrite:false})}
   setSize(w,h){this.ldr.setSize(w,h);const a=w>>3,b=h>>3;this.b1.setSize(a,b);this.b2.setSize(a,b);this.es.uniforms.s.value.set(1/w,1/h);this.bw=a;this.bh=b;this.ao&&this.ao.setSize(w,h);this.son.uniforms.px.value.set(1/w,1/h);this.u.res.value.set(w,h)}
   setPixelRatio(){}
   dispose(){for(const t of[this.ldr,this.b1,this.b2])t.dispose();for(const m of[this.es,this.bl,this.fin,this.son])m.dispose();if(this.ao){this.ao.a.dispose();this.ao.b.dispose()}}
   c(m,h){const R=this.g.R;this.f.material=m;R.setRenderTarget(h);this.f.render(R)}
-  render(){const g=this.g,q=this.q,s=g.rt.texture,R=g.R,ac=R.autoClear;R.autoClear=false;if(this.ao){this.ao.hesap(R);this.u.tAo.value=this.ao.a.texture}
-    if(q.bloom){this.es.uniforms.t.value=s;this.c(this.es,this.b1);const u=this.bl.uniforms;u.t.value=this.b1.texture;u.s.value.set(1/this.bw,0);this.c(this.bl,this.b2);u.t.value=this.b2.texture;u.s.value.set(0,1/this.bh);this.c(this.bl,this.b1);this.u.tBl.value=this.b1.texture;this.u.kBl.value=.34-.10*(g.gece||0)}
-    this.u.tDiffuse.value=s;if(HAF&&(g.dyn||1)<.66)this.c(this.fin,null);else{this.c(this.fin,this.ldr);this.son.uniforms.tDiffuse.value=this.ldr.texture;this.c(this.son,null)}R.autoClear=ac}}
+  render(){const g=this.g,q=this.q,s=g.rt.texture,R=g.R,ac=R.autoClear;R.autoClear=false;const kis=g.kis||0;if(this.ao){if(kis<1){this.ao.hesap(R);this.u.tAo.value=this.ao.a.texture}else{if(!this.ak){const d=new THREE.DataTexture(new Uint8Array([255,0,255,255]),1,1);d.needsUpdate=true;this.ak=d}this.u.tAo.value=this.ak}}
+    if(kis>1)this.u.kBl.value=0;if(q.bloom&&kis<2){this.es.uniforms.t.value=s;this.c(this.es,this.b1);const u=this.bl.uniforms;u.t.value=this.b1.texture;u.s.value.set(1/this.bw,0);this.c(this.bl,this.b2);u.t.value=this.b2.texture;u.s.value.set(0,1/this.bh);this.c(this.bl,this.b1);this.u.tBl.value=this.b1.texture;this.u.kBl.value=.34-.10*(g.gece||0)}
+    this.u.tDiffuse.value=s;if(HAF&&(YAZILIM||(g.dyn||1)<.9)||(g.kis||0)>1)this.c(this.fin,null);else{this.c(this.fin,this.ldr);this.son.uniforms.tDiffuse.value=this.ldr.texture;this.c(this.son,null)}R.autoClear=ac}}
 class AoPass extends Pass{ // derinlikten normal çıkaran ufuk tabanlı AO + temas gölgesi, yarım boy, iki yönlü bulanık
   constructor(){super();const rt=()=>new THREE.WebGLRenderTarget(4,4,{type:THREE.UnsignedByteType});this.a=rt();this.b=rt();
     this.m=new THREE.ShaderMaterial({uniforms:{d:{value:null},ip:{value:new THREE.Matrix4()},p:{value:new THREE.Matrix4()},r:{value:new THREE.Vector2()}},vertexShader:FSV,fragmentShader:`varying vec2 vUv;uniform sampler2D d;uniform mat4 ip,p;uniform vec2 r;

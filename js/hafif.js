@@ -36,7 +36,10 @@ r.indirectSpecular+=rad*(m.specularColorBlended*m.dfg.x+m.dfg.y);r.indirectDiffu
 `+n2.slice(i)}else console.warn('hafif isik');}
   // dokular: yarı boy; haritalar ve tabelalar olduğu gibi
   const L=THREE.TextureLoader.prototype,yk=L.load;L.load=function(u,ok,pr,er){const m=(HAF?/(^|\/)(c|w|lm)_[^/]*$/:/(^|\/)w_[^/]*$/).test(u);return yk.call(this,u,t=>{if(m){const i=t.image,b=Math.max(i.width,i.height),mx=ORT?Math.min(b,1024):/\/w_/.test(u)?(b>1100?b/2.7:b/2):b/2;if(b>300&&mx<b){const f=mx/b,c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*f));c.height=Math.max(1,Math.round(i.height*f));c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true}}ok&&ok(t)},pr,er)}}
-export const KAM={x:1e6,z:1e6}; // yakındaki arabayı ayrıntılı çizmek için
+export const KAM={x:1e6,z:1e6,y:0,ac:0,k:1};
+// ekranda birkaç noktadan küçük kalan sabit eşyalar hiç çizilmez. userData.mes: en çok görülme mesafesi, userData.tut: hep çiz
+{const E=HAF?[.013,.022]:ORT?[.009,.015]:[.0035,.006],P=THREE.Frustum.prototype,eski=P.intersectsObject,B=new THREE.Sphere();P.intersectsObject=function(o){if(KAM.ac&&!o.isSkinnedMesh&&!o.isInstancedMesh){const u=o.userData,m=o.material;if(!u.tut&&m&&(m.isMeshStandardMaterial||m.isShaderMaterial)&&!m.transparent&&o.geometry){const g=o.geometry;if(g.boundingSphere===null)g.computeBoundingSphere();B.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);const r=B.radius,d=Math.hypot(B.center.x-KAM.x,B.center.y-KAM.y,B.center.z-KAM.z)*KAM.k;if(d>r+6&&(r<d*E[r<4?1:0]||u.mes&&d-r>u.mes))return false}}return eski.call(this,o)}}
+// // yakındaki arabayı ayrıntılı çizmek için
 // gölgelendirici sadeleştirme: ayrıntı dalları derlemeden önce atılır
 export const sade=s=>{if(SADE)s.fragmentShader=s.fragmentShader.replace(/uniform float ([^;]*?),uDet;/g,'uniform float $1;const float uDet=0.;').replace(/uniform float uDet;/g,'const float uDet=0.;')};
 // ---- gölge yerine ayak altı koyuluğu

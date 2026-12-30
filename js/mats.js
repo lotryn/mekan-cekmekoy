@@ -21,6 +21,8 @@ export const G={night:{value:0},lm:{value:1.15},time:{value:0},wet:{value:0},rai
 // Sokak arası loşluğu + karşı duvardan seken ışık: haritadan gökyüzü açıklığı okunur
 const SKYF=`uniform sampler2D tSky;uniform vec2 uExt;uniform vec3 uBnc;float skyV(vec3 w){vec2 q=texture2D(tSky,vec2(w.x/uExt.x*.5+.5,w.z/uExt.y*.5+.5)).rg;return mix(q.r,1.,smoothstep(0.,1.,clamp(w.y/(q.g*40.+2.),0.,1.)));}`;
 export function skyHook(s,out=0.){Object.assign(s.uniforms,{tSky:G.sky,uExt:G.ext,uBnc:G.bnc});
+  if(HAF){/* en hafif: yansıma yönü hesaplanmaz */s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+SKYF).replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+{float sv=skyV(cameraPosition-vViewPosition*mat3(viewMatrix));iblIrradiance=iblIrradiance*(.10+.9*sv*(.35*sv+.65))+uBnc*(1.-sv)*.88;radiance*=.32+.68*sv;}`);return}
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+SKYF).replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
 {vec3 wq=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 nq=geometryNormal*mat3(viewMatrix);float sv=skyV(wq+nq*${out.toFixed(1)});float up=nq.y*.5+.5;
 float k=mix(sv*sv*.35+sv*.65,1.,.10);iblIrradiance*=k;iblIrradiance+=uBnc*(1.-sv)*(1.25-.75*up);
@@ -65,7 +67,7 @@ vPt=aPaint;
 #endif`);
     if(!ground)s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=vec4(pow(color.rgb,vec3(2.2)),1.);');
     const lay=ground?`float gl=vK.x;float ly=gl<.5?1.:gl<1.5?2.:gl<2.5?3.:gl<3.5?4.:gl<4.5?5.:11.;`:`float ly=vK.x;`;
-    if(HAF){sade2(s,ground,lm,lay);return}
+    if(HAF||ORT&&ground){sade2(s,ground,lm,lay);return}
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 precision highp sampler2DArray;uniform sampler2DArray tC,tN;uniform vec3 uPaint;uniform float uNight,uLm,uWet,uRain,uTm,uDet;uniform vec3 uSunW;float gRel=1.,gCav=1.,gPas=0.;flat varying vec4 vK;float gWet,gPud;varying vec3 vBp,vBn,vPt;vec3 gNt;vec3 gAx;vec2 gUv;float gLy;
 float gsc(float l){return l<1.5?.25:l<2.5?.5:l<3.5?.1667:l<5.5?.3333:l<6.5?.3333:l<10.5?.5:l<11.5?.25:.5;}
