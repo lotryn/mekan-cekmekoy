@@ -21,7 +21,7 @@ try{const j=JSON.parse(localStorage.getItem(K)||'{}');for(const k in j)if(k in D
 export const KART=(()=>{try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(!x)return'';const e=x.getExtension('WEBGL_debug_renderer_info'),s=String(x.getParameter(e?e.UNMASKED_RENDERER_WEBGL:x.RENDERER)||'');const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext();return s}catch(e){return''}})();
 export const YAZILIM=/swiftshader|basic render|llvmpipe|software/i.test(KART);
 export const ZAYIF=YAZILIM||/intel(?!.*\barc\b)|\b(u?hd|iris)\b.*graphics|radeon\(tm\) graphics|radeon (vega )?\d+ graphics|vega \d+ |mali|adreno|powervr/i.test(KART);
-{const k=new URLSearchParams(location.search).get('kalite');if(PRESET[k]){Object.assign(S,PRESET[k],{pre:k,qset:1})}else if(ZAYIF&&(!S.hafbak||S.hafbak===1&&S.pre==='hafif'&&!YAZILIM)){const p=YAZILIM?'hafif':'dahili';Object.assign(S,PRESET[p],{pre:p,qset:1,hafbak:2});try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}}
+{const k=new URLSearchParams(location.search).get('kalite');if(PRESET[k]){Object.assign(S,PRESET[k],{pre:k,qset:1})}else if(ZAYIF&&S.hafbak!==4){const p='hafif';Object.assign(S,PRESET[p],{pre:p,qset:1,hafbak:4});try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}}
 export const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 export const COLS=['#fa3232','#32fa32','#fafa32','#3232fa','#32fafa'];
 export const ccolor=()=>S.ccol<5?COLS[S.ccol]:`rgb(${S.cr},${S.cg},${S.cb})`;

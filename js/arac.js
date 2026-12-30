@@ -36,9 +36,11 @@ export const dmod=s=>{const a=String(s||'0000000').padEnd(29,'0').slice(0,29).sp
 export const emod=o=>''+o.r+o.b+o.j+o.f+o.e+o.n+(o.m+o.s*4)+(o.c?1:0)+EKS.map(k=>(o[k]||0).toString(36)).join('').replace(/0+$/,'');
 export const jno=o=>o.jt?3+o.jt:o.j;
 const D={},W={};
+const kp=a=>SADE?a.slice():a;/* zayıf bilgisayarda ayrıntılı gövde hiç yüklenmez */
 export async function loadCars(tick){await Promise.all(CK.map(async k=>{const j=await(await fetch(`data/m_a_${k}.json`)).json(),s=atob(j.gz),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const B=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),G={};
-  for(const q in j.m){const m=j.m[q],n=m.nv;let o=m.o;const p=new Int16Array(B,o,n*3);o+=n*6;const nr=new Int8Array(B,o,n*3);o+=n*3;const c=new Uint8Array(B,o,n*3);o+=n*3;const mr=new Uint8Array(B,o,n*2);o+=n*2;o+=(4-o%4)%4;const g=new THREE.BufferGeometry(),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p[i]/12000;
-    g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3,true));g.setAttribute('color',new THREE.BufferAttribute(c,3,true));g.setAttribute('_mr',new THREE.BufferAttribute(mr,2,true));g.setIndex(new THREE.BufferAttribute(new Uint32Array(B,o,m.nf*3),1));G[q]=g}
+  for(const q in j.m){if(SADE&&(q==='boya'||q==='mek')&&j.m.o_b)continue;const m=j.m[q],n=m.nv;let o=m.o;const p=new Int16Array(B,o,n*3);o+=n*6;const nr=kp(new Int8Array(B,o,n*3));o+=n*3;const c=kp(new Uint8Array(B,o,n*3));o+=n*3;const mr=kp(new Uint8Array(B,o,n*2));o+=n*2;o+=(4-o%4)%4;const g=new THREE.BufferGeometry(),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p[i]/12000;
+    g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3,true));g.setAttribute('color',new THREE.BufferAttribute(c,3,true));g.setAttribute('_mr',new THREE.BufferAttribute(mr,2,true));g.setIndex(new THREE.BufferAttribute(kp(new Uint32Array(B,o,m.nf*3)),1));G[q]=g}
+  if(SADE&&!G.boya){G.boya=G.o_b;G.mek=G.o_m}
   D[k]={G,i:j.i};tick&&tick()}))}
 export const info=k=>D[k].i;
 // ---- malzemeler
