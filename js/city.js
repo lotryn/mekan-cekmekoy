@@ -38,15 +38,15 @@ export class Solid{
 }
 export const city={solid:new Solid(),tiles:[],D:null,ven:{},evler:[],props:{},roads:[]};
 // ---- yol araması: zemin yüksekliği, en yakın yol
-const RC=20;let rg=new Map(),yeniVar=0;
+const RC=20;let rg=new Map(),yeniVar=0;const yeniK=new Set();
 function buildRoads(D){
   D.r.forEach(([w,rk,ow,nm,p,W,ek],ri)=>{const pts=[];for(let i=0;i<p.length;i+=2)pts.push([p[i]/10,p[i+1]/10]);const r={w,rk,ow,nm,pts,W:W.map(v=>v/10),len:0,cum:[0],...ek};if(ek)yeniVar=1;for(let i=1;i<pts.length;i++){r.len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);r.cum.push(r.len)}r.seg=pts.map((_,i)=>i?Object.assign(Object.create(r),{w:Math.min(r.W[i-1],r.W[i])}):null);city.roads.push(r);
-    for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8)+1,seen=new Set();for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const key=(Math.floor(x/RC)+di)*10000+Math.floor(z/RC)+dj;if(seen.has(key))continue;seen.add(key);let g=rg.get(key);if(!g)rg.set(key,g=[]);g.push([ri,i])}}}});
+    for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8)+1,seen=new Set();for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const key=(Math.floor(x/RC)+di)*10000+Math.floor(z/RC)+dj;if(seen.has(key))continue;seen.add(key);let g=rg.get(key);if(!g)rg.set(key,g=[]);g.push([ri,i]);if(r.yn)yeniK.add(key)}}}});
 }
 export function nearRoad(x,z,minRk=-1,out={},tur=0){let bd=1e9;const g=rg.get(Math.floor(x/RC)*10000+Math.floor(z/RC));out.r=null;if(g)for(const [ri,i] of g){const r=city.roads[ri];if(r.rk<minRk||tur&&(tur===2)!==!!r.yn)continue;const a=r.pts[i-1],b=r.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L;t=t<0?0:t>1?1:t;const d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-(r.W[i-1]+(r.W[i]-r.W[i-1])*t)/2;if(d<bd){bd=d;out.r=r.seg[i];out.i=i;out.t=t;const l=Math.sqrt(L);out.dx=dx/l;out.dz=dz/l;out.x=a[0]+dx*t;out.z=a[1]+dz*t}}out.d=bd;return out}
 const _nr={};
 export const eskiY=(x,z)=>{const d=nearRoad(x,z,-1,_nr,1).d;return d<-.1?-.10:d>.12?0:-.10*(.12-d)/.22};
-export function groundY(x,z){const y=eskiY(x,z);if(y<-.02||x<1080)return y;const o=DG.iskT;if(o&&x>o[0]&&x<o[1]&&z>o[2]&&z<o[3])return .35;return nearRoad(x,z,-1,_nr,2).d<0?.04:y}
+export function groundY(x,z){const y=eskiY(x,z);if(!yeniK.has(Math.floor(x/RC)*10000+Math.floor(z/RC)))return y;/* kestirmenin yola inen rampası */const d1=_nr.d;if(d1<-.1&&d1>-1&&nearRoad(x,z,-1,_nr,2).d<0&&_nr.r.ks)return d1>-.2?.04:.04-(-.2-d1)/.8*.14;if(y<-.02)return y;const o=DG.iskT;if(o&&x>o[0]&&x<o[1]&&z>o[2]&&z<o[3])return .35;return nearRoad(x,z,-1,_nr,2).d<0?.04:y}
 function geo(o){const g=new THREE.BufferGeometry();for(const k in o.a)g.setAttribute(k,new THREE.BufferAttribute(o.a[k][0],o.a[k][1],o.a[k][2]||false));g.setIndex(o.i);g.computeBoundingSphere();return g}
 export class Buf{constructor(){this.p=[];this.n=[];this.c=[];this.k=[];this.i=[];this.w=[];this.s=[];this.u=[]}get nv(){return this.p.length/3}
   quad(a,b,c,d,n,col,k){const o=this.nv;for(const v of [a,b,c,d]){this.p.push(v[0],v[1],v[2]);this.n.push(n[0],n[1],n[2]);this.c.push(col[0],col[1],col[2]);this.k.push(k[0],k[1],k[2],k[3])}this.i.push(o,o+1,o+2,o,o+2,o+3)}
